@@ -4,7 +4,7 @@
    Firebase Authentication System
    ========================================== */
 
-// Firebase Configuration
+// FIREBASE CONFIGURATION
 const firebaseConfig = {
   apiKey: "AIzaSyCJO3ZaNIbPaUGcWNc188lMQu-vxmtJoBE",
   authDomain: "royal-crimson-smp-fca07.firebaseapp.com",
@@ -15,16 +15,56 @@ const firebaseConfig = {
   measurementId: "G-1KH5B89S3X"
 };
 
-// Initialize Firebase
+// INITIALIZE FIREBASE
 if (!firebase.apps.length) {
   firebase.initializeApp(firebaseConfig);
 }
 
-// Initialize Authentication and Firestore
+// INITIALIZE AUTHENTICATION
 const auth = firebase.auth();
-const db = firebase.firestore();
+window.auth = auth;
 
-console.log("Royal Crimson SMP Firebase connected!");
+// ==========================================
+// FIRESTORE INITIALIZATION
+// ==========================================
+
+let db = null;
+
+async function initializeFirestore() {
+  if (typeof firebase.firestore !== "function") {
+    console.warn("Firestore library missing. Loading it now...");
+
+    await new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+
+      script.src =
+        "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js";
+
+      script.onload = resolve;
+
+      script.onerror = () => {
+        reject(new Error("Unable to load Firebase Firestore."));
+      };
+
+      document.head.appendChild(script);
+    });
+  }
+
+  if (typeof firebase.firestore !== "function") {
+    throw new Error("Firebase Firestore is unavailable.");
+  }
+
+  db = firebase.firestore();
+  window.db = db;
+
+  console.log("Royal Crimson SMP Firestore connected!");
+
+  return db;
+}
+
+const firestoreReady = initializeFirestore();
+
+window.firebaseDbReady = firestoreReady;
 
 // ==========================================
 // CREATE MEMBER PROFILE
@@ -35,13 +75,19 @@ async function saveMemberProfile(user) {
     return;
   }
 
-  const profileRef = db.collection("memberProfiles").doc(user.uid);
+  const database = await firestoreReady;
+
+  const profileRef = database
+    .collection("memberProfiles")
+    .doc(user.uid);
+
   const profile = await profileRef.get();
 
   if (!profile.exists) {
     await profileRef.set({
       email: user.email,
-      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      createdAt:
+        firebase.firestore.FieldValue.serverTimestamp()
     });
 
     console.log("Member profile created!");
@@ -57,7 +103,12 @@ async function updateMemberLastSignIn(user) {
     return;
   }
 
-  const profileRef = db.collection("memberProfiles").doc(user.uid);
+  const database = await firestoreReady;
+
+  const profileRef = database
+    .collection("memberProfiles")
+    .doc(user.uid);
+
   const profile = await profileRef.get();
 
   if (profile.exists) {
@@ -78,8 +129,11 @@ if (loginForm) {
   loginForm.addEventListener("submit", async function(e) {
     e.preventDefault();
 
-    const email = document.getElementById("email").value.trim();
-    const password = document.getElementById("password").value;
+    const email =
+      document.getElementById("email").value.trim();
+
+    const password =
+      document.getElementById("password").value;
 
     try {
       const credential =
@@ -87,19 +141,21 @@ if (loginForm) {
 
       const user = credential.user;
 
-      // Refresh verification status
       await user.reload();
 
-      const token = await user.getIdTokenResult(true);
+      await user.getIdTokenResult(true);
 
-      // Administrator access
+      const token = await user.getIdTokenResult();
+
+      // ADMINISTRATOR LOGIN
       if (token.claims.admin === true) {
         alert("Welcome back, Administrator!");
+
         window.location.href = "admin-dashboard.html";
         return;
       }
 
-      // Require verified email
+      // EMAIL VERIFICATION
       if (!user.emailVerified) {
         await auth.signOut();
 
@@ -111,7 +167,7 @@ if (loginForm) {
         return;
       }
 
-      // Save member profile
+      // SAVE MEMBER PROFILE
       await saveMemberProfile(user);
       await updateMemberLastSignIn(user);
 
@@ -121,7 +177,11 @@ if (loginForm) {
 
     } catch (error) {
       console.error("Login error:", error);
-      alert("Unable to sign in: " + error.message);
+
+      alert(
+        "Unable to sign in:\n\n" +
+        error.message
+      );
     }
   });
 }
@@ -151,14 +211,16 @@ if (signupForm) {
         handleCodeInApp: false
       };
 
-      await credential.user.sendEmailVerification(actionCodeSettings);
+      await credential.user.sendEmailVerification(
+        actionCodeSettings
+      );
 
       alert(
         "Welcome to the Royal Crimson SMP!\n\n" +
         "Your account has been created successfully.\n\n" +
         "A verification email has been sent to:\n" +
-        email + "\n\n" +
-        "Please check your inbox and confirm your email address.\n\n" +
+        email +
+        "\n\nPlease check your inbox and verify your email.\n\n" +
         "With royal regards,\n" +
         "King Legoman1927"
       );
@@ -188,21 +250,25 @@ async function resendVerificationEmail() {
     return;
   }
 
-  await user.reload();
-
-  if (user.emailVerified) {
-    alert("Your email is already verified!");
-    return;
-  }
-
   try {
+    await user.reload();
+
+    if (user.emailVerified) {
+      alert("Your email is already verified!");
+      return;
+    }
+
     await user.sendEmailVerification();
 
     alert("A new verification email has been sent!");
 
   } catch (error) {
     console.error("Verification error:", error);
-    alert("Unable to send verification email: " + error.message);
+
+    alert(
+      "Unable to send verification email:\n\n" +
+      error.message
+    );
   }
 }
 
