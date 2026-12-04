@@ -20,15 +20,57 @@ if (!firebase.apps.length) {
   firebase.initializeApp(firebaseConfig);
 }
 
-// Initialize Authentication
+// Initialize Authentication and Firestore
 const auth = firebase.auth();
+const db = firebase.firestore();
 
 console.log("Royal Crimson SMP Firebase connected!");
 
 // ==========================================
-// MEMBER LOGIN
+// CREATE MEMBER PROFILE
 // ==========================================
 
+async function saveMemberProfile(user) {
+  if (!user || !user.emailVerified) {
+    return;
+  }
+
+  const profileRef = db.collection("memberProfiles").doc(user.uid);
+  const profile = await profileRef.get();
+
+  if (!profile.exists) {
+    await profileRef.set({
+      email: user.email,
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+
+    console.log("Member profile created!");
+  }
+}
+
+// ==========================================
+// UPDATE MEMBER PROFILE
+// ==========================================
+
+async function updateMemberLastSignIn(user) {
+  if (!user || !user.emailVerified) {
+    return;
+  }
+
+  const profileRef = db.collection("memberProfiles").doc(user.uid);
+  const profile = await profileRef.get();
+
+  if (profile.exists) {
+    await profileRef.update({
+      lastProfileUpdate:
+        firebase.firestore.FieldValue.serverTimestamp()
+    });
+  }
+}
+
+// ==========================================
+// MEMBER LOGIN
+// ==========================================
 
 const loginForm = document.getElementById("login-form");
 
@@ -45,27 +87,33 @@ if (loginForm) {
 
       const user = credential.user;
 
-      // Check administrator permissions
+      // Refresh verification status
+      await user.reload();
+
       const token = await user.getIdTokenResult(true);
 
+      // Administrator access
       if (token.claims.admin === true) {
         alert("Welcome back, Administrator!");
         window.location.href = "admin-dashboard.html";
         return;
       }
 
-      // Require email verification for members
+      // Require verified email
       if (!user.emailVerified) {
         await auth.signOut();
 
         alert(
           "Email verification required!\n\n" +
-          "Please check your inbox and verify your email " +
-          "before accessing the member dashboard."
+          "Please verify your email before accessing the dashboard."
         );
 
         return;
       }
+
+      // Save member profile
+      await saveMemberProfile(user);
+      await updateMemberLastSignIn(user);
 
       alert("Welcome back to the Royal Crimson SMP!");
 
@@ -95,18 +143,16 @@ if (signupForm) {
       document.getElementById("new-password").value;
 
     try {
-      // Create Firebase account
       const credential =
         await auth.createUserWithEmailAndPassword(email, password);
 
-      // Send email verification
       const actionCodeSettings = {
-  url: "https://jay555522.github.io/royal-crimson-smp/email-verified.html",
-  handleCodeInApp: false
-};
+        url: "https://jay555522.github.io/royal-crimson-smp/email-verified.html",
+        handleCodeInApp: false
+      };
 
-await credential.user.sendEmailVerification(actionCodeSettings);
-      // Welcome message
+      await credential.user.sendEmailVerification(actionCodeSettings);
+
       alert(
         "Welcome to the Royal Crimson SMP!\n\n" +
         "Your account has been created successfully.\n\n" +
@@ -117,7 +163,6 @@ await credential.user.sendEmailVerification(actionCodeSettings);
         "King Legoman1927"
       );
 
-      // Clear registration form
       signupForm.reset();
 
     } catch (error) {
@@ -142,6 +187,8 @@ async function resendVerificationEmail() {
     alert("Please sign in first.");
     return;
   }
+
+  await user.reload();
 
   if (user.emailVerified) {
     alert("Your email is already verified!");
