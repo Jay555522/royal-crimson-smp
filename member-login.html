@@ -1,220 +1,57 @@
 
-/* ==========================================
-   ROYAL CRIMSON SMP
-   Firebase Authentication & Member Profiles
-   ========================================== */
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Member Portal | Royal Crimson SMP</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
 
-// Firebase Configuration
-const firebaseConfig = {
-  apiKey: "AIzaSyCJO3ZaNIbPaUGcWNc188lMQu-vxmtJoBE",
-  authDomain: "royal-crimson-smp-fca07.firebaseapp.com",
-  projectId: "royal-crimson-smp-fca07",
-  storageBucket: "royal-crimson-smp-fca07.firebasestorage.app",
-  messagingSenderId: "808848347213",
-  appId: "1:808848347213:web:ecaa27424b84750ae40c04",
-  measurementId: "G-1KH5B89S3X"
-};
+<header>
+<h1>THE ROYAL CRIMSON SMP</h1>
+<p>Member Portal</p>
+</header>
 
-// Initialize Firebase
-if (!firebase.apps.length) {
-  firebase.initializeApp(firebaseConfig);
-}
+<main>
+<section class="card">
+<h2>Member Login</h2>
+<p>Welcome back to the Royal Crimson SMP!</p>
 
-// Initialize Firebase services
-const auth = firebase.auth();
-const db = firebase.firestore();
+<form id="login-form">
+<label for="email">Email Address</label>
+<input type="email" id="email" required>
 
-console.log("Royal Crimson SMP Firebase connected!");
+<label for="password">Password</label>
+<input type="password" id="password" required>
 
-// ==========================================
-// SAVE MEMBER PROFILE
-// ==========================================
+<button type="submit">Sign In</button>
+</form>
 
-async function saveMemberProfile(user) {
-  if (!user || !user.uid || !user.email) {
-    return;
-  }
+<hr>
 
-  const profileRef = db.collection("memberProfiles").doc(user.uid);
+<h2>Create an Account</h2>
+<p>New to the community? Create your member account.</p>
 
-  try {
-    const profile = await profileRef.get();
+<form id="signup-form">
+<label for="new-email">Email Address</label>
+<input type="email" id="new-email" required>
 
-    if (!profile.exists) {
-      await profileRef.set({
-        email: user.email,
-        createdAt: firebase.firestore.FieldValue.serverTimestamp()
-      });
-    }
+<label for="new-password">Create Password</label>
+<input type="password" id="new-password" required>
 
-    console.log("Member profile checked successfully.");
+<button type="submit">Sign Up</button>
+</form>
 
-  } catch (error) {
-    console.error("Member profile error:", error);
-  }
-}
+<p><a href="index.html">Return to Homepage</a></p>
+</section>
+</main>
 
-// ==========================================
-// UPDATE MEMBER LAST SIGN-IN
-// ==========================================
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase-auth.js"></script>
 
-async function updateMemberLastSignIn(user) {
-  if (!user || !user.uid) {
-    return;
-  }
-
-  try {
-    await db.collection("memberProfiles")
-      .doc(user.uid)
-      .set({
-        lastProfileUpdate: firebase.firestore.FieldValue.serverTimestamp()
-      }, { merge: true });
-
-  } catch (error) {
-    console.error("Unable to update member profile:", error);
-  }
-}
-
-// ==========================================
-// MEMBER LOGIN
-// ==========================================
-
-const loginForm = document.getElementById("login-form");
-
-if (loginForm) {
-  loginForm.addEventListener("submit", async function(e) {
-    e.preventDefault();
-
-    const email = document.getElementById("email").value.trim();
-    const password = document.getElementById("password").value;
-
-    try {
-      const credential =
-        await auth.signInWithEmailAndPassword(email, password);
-
-      const user = credential.user;
-
-      // Check administrator permissions
-      const token = await user.getIdTokenResult(true);
-
-      if (token.claims.admin === true) {
-        alert("Welcome back, Administrator!");
-        window.location.href = "admin-dashboard.html";
-        return;
-      }
-
-      // Require email verification for members
-      if (!user.emailVerified) {
-        await auth.signOut();
-
-        alert(
-          "Email verification required!\n\n" +
-          "Please check your inbox and verify your email " +
-          "before accessing the member dashboard."
-        );
-
-        return;
-      }
-
-      await saveMemberProfile(user);
-      await updateMemberLastSignIn(user);
-
-      alert("Welcome back to the Royal Crimson SMP!");
-
-      window.location.href = "member-dashboard.html";
-
-    } catch (error) {
-      console.error("Login error:", error);
-      alert("Unable to sign in: " + error.message);
-    }
-  });
-}
-
-// ==========================================
-// MEMBER REGISTRATION
-// ==========================================
-
-const signupForm = document.getElementById("signup-form");
-
-if (signupForm) {
-  signupForm.addEventListener("submit", async function(e) {
-    e.preventDefault();
-
-    const email =
-      document.getElementById("new-email").value.trim();
-
-    const password =
-      document.getElementById("new-password").value;
-
-    try {
-      // Create Firebase account
-      const credential =
-        await auth.createUserWithEmailAndPassword(email, password);
-
-      const user = credential.user;
-
-      // Create the member profile
-      await saveMemberProfile(user);
-
-      // Send email verification
-      const actionCodeSettings = {
-        url: "https://jay555522.github.io/royal-crimson-smp/email-verified.html",
-        handleCodeInApp: false
-      };
-
-      await user.sendEmailVerification(actionCodeSettings);
-
-      // Welcome message
-      alert(
-        "Welcome to the Royal Crimson SMP!\n\n" +
-        "Your account has been created successfully.\n\n" +
-        "A verification email has been sent to:\n" +
-        email + "\n\n" +
-        "Please check your inbox and confirm your email address.\n\n" +
-        "With royal regards,\n" +
-        "King Legoman1927"
-      );
-
-      // Clear registration form
-      signupForm.reset();
-
-    } catch (error) {
-      console.error("Registration error:", error);
-
-      alert(
-        "We couldn't complete registration.\n\n" +
-        error.message
-      );
-    }
-  });
-}
-
-// ==========================================
-// RESEND VERIFICATION EMAIL
-// ==========================================
-
-async function resendVerificationEmail() {
-  const user = auth.currentUser;
-
-  if (!user) {
-    alert("Please sign in first.");
-    return;
-  }
-
-  if (user.emailVerified) {
-    alert("Your email is already verified!");
-    return;
-  }
-
-  try {
-    await user.sendEmailVerification();
-
-    alert("A new verification email has been sent!");
-
-  } catch (error) {
-    console.error("Verification error:", error);
-    alert("Unable to send verification email: " + error.message);
-  }
-}
-
-console.log("Royal Crimson SMP authentication is ready!");
+</body>
+</html>
