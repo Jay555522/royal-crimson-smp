@@ -8,9 +8,7 @@
   <title>Administration Dashboard | Royal Crimson SMP</title>
 
   <style>
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     body {
       margin: 0;
@@ -47,9 +45,7 @@
       font-weight: bold;
     }
 
-    nav a:hover {
-      color: white;
-    }
+    nav a:hover { color: white; }
 
     main {
       max-width: 950px;
@@ -66,9 +62,7 @@
       margin-bottom: 25px;
     }
 
-    .welcome h2 {
-      color: #ffe0a0;
-    }
+    .welcome h2 { color: #ffe0a0; }
 
     .panel {
       background: #24141d;
@@ -124,16 +118,15 @@
       margin: 5px 3px;
     }
 
-    button:hover {
-      background: #c02b4e;
-    }
+    button:hover { background: #c02b4e; }
 
     button:disabled {
       opacity: 0.6;
       cursor: not-allowed;
     }
 
-    .announcement-item {
+    .announcement-item,
+    .member-account-item {
       background: #351b28;
       border: 1px solid #81502e;
       border-radius: 9px;
@@ -142,8 +135,10 @@
       overflow-wrap: anywhere;
     }
 
-    .announcement-item h3 {
+    .announcement-item h3,
+    .member-account-item h3 {
       color: #ffdc91;
+      margin-top: 0;
     }
 
     .announcement-message {
@@ -151,17 +146,22 @@
       line-height: 1.6;
     }
 
-    .delete-button {
-      background: #541020;
+    .member-account-item p {
+      line-height: 1.6;
+      margin: 6px 0;
     }
 
-    #announcement-status {
+    .delete-button { background: #541020; }
+
+    #announcement-status,
+    #member-account-status {
       color: #f2c66f;
       line-height: 1.6;
       overflow-wrap: anywhere;
     }
 
-    #announcement-empty {
+    #announcement-empty,
+    #member-account-empty {
       color: #f2c66f;
     }
 
@@ -179,18 +179,14 @@
       text-align: center;
     }
 
-    .kingdom-card h3 {
-      color: #ffdc91;
-    }
+    .kingdom-card h3 { color: #ffdc91; }
 
     .kingdom-card a {
       color: #ffd98a;
       text-decoration: none;
     }
 
-    .kingdom-card a:hover {
-      color: white;
-    }
+    .kingdom-card a:hover { color: white; }
 
     .signout {
       display: block;
@@ -212,9 +208,7 @@
       margin-top: 45px;
     }
 
-    footer strong {
-      color: #f2c66f;
-    }
+    footer strong { color: #f2c66f; }
   </style>
 </head>
 
@@ -250,6 +244,30 @@
     <p>Welcome, Administrator!</p>
     <p class="admin-email" id="admin-email">Checking account...</p>
     <p>Your administrator permissions have been verified.</p>
+  </section>
+
+  <!-- MEMBER ACCOUNTS -->
+  <section class="panel">
+    <h2>👥 Member Accounts</h2>
+    <p>
+      View the member accounts that have saved profiles
+      in the Royal Crimson SMP database.
+    </p>
+
+    <input
+      type="search"
+      id="member-account-search"
+      placeholder="🔍 Search member email..."
+      aria-label="Search member accounts"
+    >
+
+    <p id="member-account-status" role="status" aria-live="polite">
+      Loading member accounts...
+    </p>
+
+    <div id="member-account-list">
+      <p>Loading accounts...</p>
+    </div>
   </section>
 
   <section class="panel">
@@ -348,7 +366,7 @@
 
 <script>
 
-// Verify administrator access
+// VERIFY ADMINISTRATOR ACCESS
 auth.onAuthStateChanged(async function(user) {
   if (!user) {
     window.location.href = "member-login.html";
@@ -364,6 +382,8 @@ auth.onAuthStateChanged(async function(user) {
       document.getElementById("access-message").style.display = "none";
 
       loadAnnouncements();
+      loadMemberAccounts();
+
     } else {
       document.getElementById("access-message").textContent =
         "Access denied. Administrator permission required.";
@@ -377,7 +397,95 @@ auth.onAuthStateChanged(async function(user) {
 });
 
 
-// Load announcements
+// LOAD MEMBER ACCOUNTS
+let memberAccountsData = [];
+
+async function loadMemberAccounts() {
+  const list = document.getElementById("member-account-list");
+  const status = document.getElementById("member-account-status");
+
+  list.innerHTML = "<p>Loading member accounts...</p>";
+  status.textContent = "Connecting to the member database...";
+
+  try {
+    const snapshot = await firebase.firestore()
+      .collection("memberProfiles")
+      .orderBy("createdAt", "desc")
+      .get();
+
+    memberAccountsData = [];
+
+    snapshot.forEach(function(doc) {
+      const data = doc.data();
+
+      memberAccountsData.push({
+        email: data.email || "Email unavailable",
+        createdAt: data.createdAt || null
+      });
+    });
+
+    status.textContent =
+      "Registered member profiles found: " + memberAccountsData.length;
+
+    displayMemberAccounts();
+
+  } catch (error) {
+    console.error("Member account loading error:", error);
+
+    list.innerHTML =
+      "<p>Unable to load member accounts. Check your administrator permissions and Firestore rules.</p>";
+
+    status.textContent = "Member account loading failed.";
+  }
+}
+
+
+// DISPLAY AND SEARCH MEMBER ACCOUNTS
+function displayMemberAccounts() {
+  const list = document.getElementById("member-account-list");
+  const searchInput = document.getElementById("member-account-search");
+  const searchText = searchInput.value.toLowerCase().trim();
+
+  list.innerHTML = "";
+
+  const filteredAccounts = memberAccountsData.filter(function(account) {
+    return account.email.toLowerCase().includes(searchText);
+  });
+
+  if (filteredAccounts.length === 0) {
+    list.innerHTML = "<p id='member-account-empty'>No member accounts match your search.</p>";
+    return;
+  }
+
+  filteredAccounts.forEach(function(account) {
+    const item = document.createElement("div");
+    item.className = "member-account-item";
+
+    const heading = document.createElement("h3");
+    heading.textContent = account.email;
+
+    const date = document.createElement("p");
+
+    let registrationDate = "Registration date unavailable";
+
+    if (account.createdAt && typeof account.createdAt.toDate === "function") {
+      registrationDate = account.createdAt.toDate().toLocaleString();
+    }
+
+    date.textContent = "Registered: " + registrationDate;
+
+    item.appendChild(heading);
+    item.appendChild(date);
+
+    list.appendChild(item);
+  });
+}
+
+document.getElementById("member-account-search")
+  .addEventListener("input", displayMemberAccounts);
+
+
+// LOAD ANNOUNCEMENTS
 async function loadAnnouncements() {
   const list = document.getElementById("announcement-list");
 
@@ -412,7 +520,7 @@ async function loadAnnouncements() {
       message.className = "announcement-message";
       message.textContent = data.message || "";
 
-      // Edit button
+      // EDIT ANNOUNCEMENT
       const editButton = document.createElement("button");
       editButton.textContent = "Edit";
 
@@ -456,7 +564,7 @@ async function loadAnnouncements() {
         }
       });
 
-      // Delete button
+      // DELETE ANNOUNCEMENT
       const deleteButton = document.createElement("button");
       deleteButton.textContent = "Delete";
       deleteButton.className = "delete-button";
@@ -498,7 +606,7 @@ async function loadAnnouncements() {
 }
 
 
-// Search announcements
+// SEARCH ANNOUNCEMENTS
 function applyAnnouncementSearch() {
   const searchInput = document.getElementById("announcement-search");
   const list = document.getElementById("announcement-list");
@@ -538,7 +646,7 @@ document.getElementById("announcement-search")
   .addEventListener("input", applyAnnouncementSearch);
 
 
-// Publish announcement
+// PUBLISH ANNOUNCEMENT
 document.getElementById("publish-announcement")
   .addEventListener("click", async function() {
 
@@ -580,7 +688,6 @@ document.getElementById("publish-announcement")
 
       document.getElementById("announcement-title").value = "";
       document.getElementById("announcement-message").value = "";
-
       document.getElementById("announcement-search").value = "";
 
       await loadAnnouncements();
@@ -596,7 +703,7 @@ document.getElementById("publish-announcement")
   });
 
 
-// Sign out
+// SIGN OUT
 document.getElementById("logout-button")
   .addEventListener("click", function() {
 
