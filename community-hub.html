@@ -6,7 +6,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="The official Royal Crimson SMP Community Hub.">
   <title>Community Hub | Royal Crimson SMP</title>
-
   <link rel="stylesheet" href="style.css">
 
   <style>
@@ -150,8 +149,6 @@
       margin-top: 18px;
     }
 
-    /* Announcements */
-
     .announcement-list,
     .posts-list {
       display: grid;
@@ -200,8 +197,6 @@
       border-radius: 8px;
     }
 
-    /* Community posting forms */
-
     .community-form {
       display: grid;
       gap: 12px;
@@ -242,9 +237,7 @@
     }
 
     .gold-button:hover,
-    .small-button:hover {
-      background: #b32649;
-    }
+    .small-button:hover { background: #b32649; }
 
     .gold-button:disabled,
     .small-button:disabled {
@@ -258,7 +251,8 @@
       margin-bottom: 12px;
     }
 
-    .post-actions {
+    .post-actions,
+    .comment-actions {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
@@ -312,20 +306,8 @@
       font-size: 11px;
     }
 
-    .comment-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 7px;
-      margin-top: 8px;
-    }
-
-    .comment-form {
-      margin-top: 12px;
-    }
-
-    .comment-form textarea {
-      min-height: 70px;
-    }
+    .comment-form { margin-top: 12px; }
+    .comment-form textarea { min-height: 70px; }
 
     footer {
       background: #211019;
@@ -420,13 +402,10 @@
     </div>
   </section>
 
-  <!-- COMMUNITY POSTS -->
-
   <h2 class="section-title">💬 Community Posts</h2>
 
   <section class="info-panel">
     <h2>Share With the Community</h2>
-
     <p>
       Share updates, ideas, questions, and news with the
       Royal Crimson SMP community.
@@ -437,20 +416,11 @@
     </div>
 
     <form id="post-form" class="community-form" hidden>
-      <input
-        id="post-title"
-        type="text"
-        maxlength="100"
-        placeholder="Post title"
-        required
-      >
+      <input id="post-title" type="text" maxlength="100"
+        placeholder="Post title" required>
 
-      <textarea
-        id="post-message"
-        maxlength="2000"
-        placeholder="What would you like to share?"
-        required
-      ></textarea>
+      <textarea id="post-message" maxlength="2000"
+        placeholder="What would you like to share?" required></textarea>
 
       <button class="gold-button" type="submit">
         Publish Community Post
@@ -482,22 +452,19 @@
       <h3>💬 Join Our Discord</h3>
       <p>Connect with the Royal Crimson SMP community.</p>
       <a href="https://discord.gg/pt2bNhcgC"
-         target="_blank"
-         rel="noopener noreferrer">Join Discord</a>
+         target="_blank" rel="noopener noreferrer">Join Discord</a>
     </article>
 
     <article class="hub-card">
       <h3>▶️ Watch Our Videos</h3>
       <p>Explore videos from the Royal Crimson SMP.</p>
       <a href="https://www.youtube.com/@ReigmEmpire24"
-         target="_blank"
-         rel="noopener noreferrer">Watch Videos</a>
+         target="_blank" rel="noopener noreferrer">Watch Videos</a>
     </article>
   </section>
 
   <section class="info-panel">
     <h2>🛡️ Community Participation</h2>
-
     <p>
       Everyone can explore the public Community Hub and read
       community posts and comments.
@@ -529,8 +496,6 @@
   <p>A Community of Kingdoms. A Legacy of Leadership.</p>
   <small>By LegoMan1927</small>
 </footer>
-
-<!-- FIREBASE CONNECTION -->
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -569,11 +534,8 @@
     if (!timestamp || typeof timestamp.toDate !== "function") {
       return "Date unavailable";
     }
-
     return timestamp.toDate().toLocaleString();
   }
-
-  // OFFICIAL ANNOUNCEMENTS
 
   async function loadAnnouncements() {
     announcementList.replaceChildren(
@@ -582,8 +544,7 @@
 
     try {
       const snapshot = await db.collection("announcements")
-        .orderBy("createdAt", "desc")
-        .get();
+        .orderBy("createdAt", "desc").get();
 
       announcementList.replaceChildren();
 
@@ -597,7 +558,6 @@
 
       snapshot.forEach((doc) => {
         const data = doc.data();
-
         const card = document.createElement("article");
         card.className = "announcement-card";
 
@@ -614,7 +574,6 @@
         card.append(heading, message, date);
         announcementList.appendChild(card);
       });
-
     } catch (error) {
       console.error("Announcement error:", error);
       announcementList.replaceChildren(
@@ -623,8 +582,6 @@
       );
     }
   }
-
-  // MEMBER ACCESS
 
   function updatePostingAccess() {
     postingAccess.replaceChildren();
@@ -653,7 +610,6 @@
     }
 
     postForm.hidden = false;
-
     postingAccess.appendChild(
       makeStatus(
         isAdmin
@@ -664,7 +620,33 @@
     );
   }
 
-  // COMMUNITY POSTS
+  // Delete comments in manageable batches before deleting the post.
+  async function deletePostAndComments(postId) {
+    const commentsRef = db.collection("communityPosts")
+      .doc(postId).collection("comments");
+
+    let totalDeleted = 0;
+
+    while (true) {
+      const snapshot = await commentsRef.limit(400).get();
+
+      if (snapshot.empty) break;
+
+      const batch = db.batch();
+
+      snapshot.docs.forEach((commentDoc) => {
+        batch.delete(commentDoc.ref);
+      });
+
+      await batch.commit();
+      totalDeleted += snapshot.size;
+    }
+
+    // Only delete the post after the comments have been cleaned up.
+    await db.collection("communityPosts").doc(postId).delete();
+
+    return totalDeleted;
+  }
 
   async function loadPosts() {
     postsList.replaceChildren(
@@ -673,8 +655,7 @@
 
     try {
       const snapshot = await db.collection("communityPosts")
-        .orderBy("createdAt", "desc")
-        .get();
+        .orderBy("createdAt", "desc").get();
 
       postsList.replaceChildren();
 
@@ -689,10 +670,8 @@
       for (const doc of snapshot.docs) {
         await renderPost(doc);
       }
-
     } catch (error) {
       console.error("Community posts error:", error);
-
       postsList.replaceChildren(
         makeStatus("Community posts could not be loaded. Please try again later.",
           "community-status")
@@ -751,7 +730,6 @@
             title: newTitle.trim(),
             message: newMessage.trim()
           });
-
           await loadPosts();
         } catch (error) {
           console.error(error);
@@ -759,26 +737,39 @@
         }
       });
 
-      const deleteButton = makeButton("Delete Post", "small-button delete-button", async () => {
-        if (!confirm("Are you sure you want to delete this post? Its comments will also need to be removed separately.")) {
-          return;
-        }
+      const deleteButton = makeButton(
+        "Delete Post",
+        "small-button delete-button",
+        async () => {
+          if (!confirm(
+            "Delete this post and all of its comments? This cannot be undone."
+          )) return;
 
-        try {
-          await db.collection("communityPosts").doc(postId).delete();
-          await loadPosts();
-        } catch (error) {
-          console.error(error);
-          alert("Unable to delete this post. Please check your permissions.");
+          deleteButton.disabled = true;
+          deleteButton.textContent = "Deleting...";
+
+          try {
+            const count = await deletePostAndComments(postId);
+            alert("Post deleted. " + count + " comment(s) were also removed.");
+            await loadPosts();
+          } catch (error) {
+            console.error("Post and comment deletion error:", error);
+            alert(
+              "The post could not be fully deleted. Some comments may already have been removed. The post has been left in place if its final deletion did not complete. Please try again."
+            );
+            await loadPosts();
+          } finally {
+            deleteButton.disabled = false;
+            deleteButton.textContent = "Delete Post";
+          }
         }
-      });
+      );
 
       actions.append(editButton, deleteButton);
       card.appendChild(actions);
     }
 
     // COMMENTS
-
     const commentsArea = document.createElement("section");
     commentsArea.className = "comments-area";
 
@@ -800,10 +791,8 @@
 
       try {
         const snapshot = await db.collection("communityPosts")
-          .doc(postId)
-          .collection("comments")
-          .orderBy("createdAt", "asc")
-          .get();
+          .doc(postId).collection("comments")
+          .orderBy("createdAt", "asc").get();
 
         commentsList.replaceChildren();
 
@@ -858,10 +847,8 @@
               }
 
               try {
-                await db.collection("communityPosts")
-                  .doc(postId)
-                  .collection("comments")
-                  .doc(commentId)
+                await db.collection("communityPosts").doc(postId)
+                  .collection("comments").doc(commentId)
                   .update({ message: newMessage.trim() });
 
                 await loadComments();
@@ -878,11 +865,8 @@
                 if (!confirm("Delete this comment?")) return;
 
                 try {
-                  await db.collection("communityPosts")
-                    .doc(postId)
-                    .collection("comments")
-                    .doc(commentId)
-                    .delete();
+                  await db.collection("communityPosts").doc(postId)
+                    .collection("comments").doc(commentId).delete();
 
                   await loadComments();
                 } catch (error) {
@@ -898,21 +882,17 @@
 
           commentsList.appendChild(comment);
         });
-
       } catch (error) {
         console.error("Comment loading error:", error);
-
         commentsList.replaceChildren(
-          makeStatus("Comments could not be loaded.",
-            "community-status")
+          makeStatus("Comments could not be loaded.", "community-status")
         );
       }
     }
 
     await loadComments();
 
-    // COMMENT FORM
-
+    // Only verified signed-in members receive a comment form.
     if (currentUser && currentUser.emailVerified) {
       const commentForm = document.createElement("form");
       commentForm.className = "community-form comment-form";
@@ -942,10 +922,8 @@
         commentStatus.textContent = "Publishing comment...";
 
         try {
-          await db.collection("communityPosts")
-            .doc(postId)
-            .collection("comments")
-            .add({
+          await db.collection("communityPosts").doc(postId)
+            .collection("comments").add({
               message: commentText,
               authorUid: currentUser.uid,
               createdAt: firebase.firestore.FieldValue.serverTimestamp()
@@ -954,7 +932,6 @@
           commentInput.value = "";
           commentStatus.textContent = "Comment published!";
           await loadComments();
-
         } catch (error) {
           console.error("Comment publishing error:", error);
           commentStatus.textContent =
@@ -972,7 +949,6 @@
   }
 
   // CREATE A COMMUNITY POST
-
   postForm.addEventListener("submit", async (event) => {
     event.preventDefault();
 
@@ -1005,7 +981,6 @@
       postForm.reset();
       postFormStatus.textContent = "Your post has been published!";
       await loadPosts();
-
     } catch (error) {
       console.error("Post publishing error:", error);
       postFormStatus.textContent =
@@ -1016,7 +991,6 @@
   });
 
   // START FIREBASE AND AUTHENTICATION
-
   try {
     if (!window.firebaseDbReady) {
       throw new Error("Firebase initialization was not found.");
@@ -1064,7 +1038,6 @@
         "community-status")
     );
   }
-
 })();
 </script>
 
