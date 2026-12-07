@@ -33,10 +33,7 @@
       margin: 0;
     }
 
-    header p {
-      color: #f8e6c3;
-      font-size: 17px;
-    }
+    header p { color: #f8e6c3; font-size: 17px; }
 
     nav {
       background: #211019;
@@ -110,10 +107,7 @@
       border-color: #d6ad57;
     }
 
-    .hub-card h3 {
-      color: #ffdc91;
-      margin-top: 0;
-    }
+    .hub-card h3 { color: #ffdc91; margin-top: 0; }
 
     .hub-card p {
       color: #dfcbd2;
@@ -133,9 +127,7 @@
       font-weight: bold;
     }
 
-    .hub-card a:hover {
-      background: #b32649;
-    }
+    .hub-card a:hover { background: #b32649; }
 
     .info-panel {
       background: #24141d;
@@ -158,48 +150,181 @@
       margin-top: 18px;
     }
 
-    /* Official announcements */
+    /* Announcements */
 
-    .announcement-list {
+    .announcement-list,
+    .posts-list {
       display: grid;
       gap: 16px;
       margin-top: 20px;
     }
 
-    .announcement-card {
+    .announcement-card,
+    .post-card {
       background: #351b28;
       border: 1px solid #81502e;
       border-left: 4px solid #d6ad57;
       border-radius: 10px;
       padding: 20px;
+      overflow-wrap: anywhere;
     }
 
-    .announcement-card h3 {
+    .announcement-card h3,
+    .post-card h3 {
       color: #ffdc91;
       margin: 0 0 10px;
       font-family: 'Playfair Display', Georgia, serif;
     }
 
-    .announcement-card p {
+    .announcement-card p,
+    .post-message {
       color: #f1dfe5;
       line-height: 1.8;
       white-space: pre-wrap;
-      overflow-wrap: anywhere;
     }
 
-    .announcement-date {
+    .announcement-date,
+    .post-date {
       display: block;
       color: #cdb5bd;
       font-size: 13px;
       margin-top: 12px;
     }
 
-    .announcement-status {
+    .announcement-status,
+    .community-status {
       color: #dfcbd2;
       text-align: center;
       padding: 20px;
       background: #351b28;
       border-radius: 8px;
+    }
+
+    /* Community posting forms */
+
+    .community-form {
+      display: grid;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .community-form input,
+    .community-form textarea {
+      width: 100%;
+      padding: 13px;
+      border: 1px solid #81502e;
+      border-radius: 7px;
+      background: #171015;
+      color: #fff2d4;
+      font: inherit;
+    }
+
+    .community-form textarea {
+      min-height: 110px;
+      resize: vertical;
+    }
+
+    .community-form input:focus,
+    .community-form textarea:focus {
+      outline: 2px solid #d6ad57;
+    }
+
+    .gold-button,
+    .small-button {
+      background: #8d1834;
+      color: #fff2d4;
+      border: 1px solid #d6ad57;
+      border-radius: 7px;
+      padding: 11px 17px;
+      font-weight: bold;
+      cursor: pointer;
+      font: inherit;
+    }
+
+    .gold-button:hover,
+    .small-button:hover {
+      background: #b32649;
+    }
+
+    .gold-button:disabled,
+    .small-button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .post-author {
+      color: #e8c77f;
+      font-size: 13px;
+      margin-bottom: 12px;
+    }
+
+    .post-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .small-button {
+      padding: 7px 12px;
+      font-size: 13px;
+    }
+
+    .delete-button {
+      border-color: #c76b76;
+      background: #581a2b;
+    }
+
+    .comments-area {
+      border-top: 1px solid #81502e;
+      margin-top: 20px;
+      padding-top: 15px;
+    }
+
+    .comments-area h4 {
+      color: #f2c66f;
+      margin-top: 0;
+    }
+
+    .comment {
+      background: #24141d;
+      border: 1px solid #65402e;
+      border-radius: 8px;
+      padding: 12px;
+      margin: 10px 0;
+    }
+
+    .comment-author {
+      color: #e8c77f;
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+    .comment-message {
+      color: #f1dfe5;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      margin: 7px 0;
+    }
+
+    .comment-date {
+      color: #cdb5bd;
+      font-size: 11px;
+    }
+
+    .comment-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 8px;
+    }
+
+    .comment-form {
+      margin-top: 12px;
+    }
+
+    .comment-form textarea {
+      min-height: 70px;
     }
 
     footer {
@@ -243,13 +368,11 @@
 
   <section class="welcome">
     <h2>Welcome to Our Community</h2>
-
     <p>
       Welcome to the official gathering place of the Royal Crimson SMP!
       Discover our kingdoms, meet our community, explore our groups,
       and follow the latest developments across the server.
     </p>
-
     <p>
       Whether you are already a member or just discovering us,
       there is a place for you here.
@@ -259,7 +382,6 @@
   <h2 class="section-title">🏰 Explore Our Kingdoms</h2>
 
   <section class="hub-grid">
-
     <article class="hub-card">
       <h3>👑 Reigm Empire</h3>
       <p>An Empire of Peace and Justice.</p>
@@ -283,10 +405,7 @@
       <p>Working to help maintain peace between the kingdoms.</p>
       <a href="security-team.html">Meet the Team</a>
     </article>
-
   </section>
-
-  <!-- LIVE OFFICIAL ANNOUNCEMENTS -->
 
   <h2 class="section-title">📢 Official Server Announcements</h2>
 
@@ -297,16 +416,62 @@
     </p>
 
     <div id="announcement-list" class="announcement-list">
-      <div class="announcement-status">
-        Loading official announcements...
-      </div>
+      <div class="announcement-status">Loading announcements...</div>
+    </div>
+  </section>
+
+  <!-- COMMUNITY POSTS -->
+
+  <h2 class="section-title">💬 Community Posts</h2>
+
+  <section class="info-panel">
+    <h2>Share With the Community</h2>
+
+    <p>
+      Share updates, ideas, questions, and news with the
+      Royal Crimson SMP community.
+    </p>
+
+    <div id="posting-access">
+      <div class="community-status">Checking member access...</div>
+    </div>
+
+    <form id="post-form" class="community-form" hidden>
+      <input
+        id="post-title"
+        type="text"
+        maxlength="100"
+        placeholder="Post title"
+        required
+      >
+
+      <textarea
+        id="post-message"
+        maxlength="2000"
+        placeholder="What would you like to share?"
+        required
+      ></textarea>
+
+      <button class="gold-button" type="submit">
+        Publish Community Post
+      </button>
+
+      <p id="post-form-status" aria-live="polite"></p>
+    </form>
+  </section>
+
+  <section class="info-panel">
+    <h2>🏛️ Community Feed</h2>
+    <p>Posts shared by members of the Royal Crimson SMP.</p>
+
+    <div id="posts-list" class="posts-list">
+      <div class="community-status">Loading community posts...</div>
     </div>
   </section>
 
   <h2 class="section-title">🌐 Community Information</h2>
 
   <section class="hub-grid">
-
     <article class="hub-card">
       <h3>👥 Become a Member</h3>
       <p>Create an account to access member features and participate.</p>
@@ -328,29 +493,28 @@
          target="_blank"
          rel="noopener noreferrer">Watch Videos</a>
     </article>
-
   </section>
 
   <section class="info-panel">
     <h2>🛡️ Community Participation</h2>
 
     <p>
-      Everyone can explore the public Community Hub and learn about
-      the Royal Crimson SMP.
+      Everyone can explore the public Community Hub and read
+      community posts and comments.
     </p>
 
     <div class="member-notice">
       <strong>Member Access Required</strong>
       <p>
-        Posting, commenting, and uploading will require a registered
-        member account. This helps protect our community and its members.
+        Creating posts and comments requires a registered,
+        email-verified member account. Members can manage their
+        own contributions. Administrators can moderate the community.
       </p>
     </div>
   </section>
 
   <section class="info-panel">
     <h2>👑 Our Community</h2>
-
     <p>
       The Royal Crimson SMP brings together kingdoms, leaders,
       soldiers, and community members in one shared world.
@@ -366,7 +530,7 @@
   <small>By LegoMan1927</small>
 </footer>
 
-<!-- FIREBASE -->
+<!-- FIREBASE CONNECTION -->
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -374,79 +538,534 @@
 <script src="firebase-auth.js"></script>
 
 <script>
+(async function () {
   const announcementList = document.getElementById("announcement-list");
+  const postsList = document.getElementById("posts-list");
+  const postingAccess = document.getElementById("posting-access");
+  const postForm = document.getElementById("post-form");
+  const postFormStatus = document.getElementById("post-form-status");
 
-  function showAnnouncementStatus(message) {
-    announcementList.replaceChildren();
+  let db;
+  let currentUser = null;
+  let isAdmin = false;
 
-    const status = document.createElement("div");
-    status.className = "announcement-status";
-    status.textContent = message;
-
-    announcementList.appendChild(status);
+  function makeStatus(message, className) {
+    const element = document.createElement("div");
+    element.className = className;
+    element.textContent = message;
+    return element;
   }
 
-  function displayAnnouncements(snapshot) {
-    announcementList.replaceChildren();
+  function makeButton(label, className, action) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = className;
+    button.textContent = label;
+    button.addEventListener("click", action);
+    return button;
+  }
 
-    if (snapshot.empty) {
-      showAnnouncementStatus(
-        "There are currently no official announcements. Check back soon!"
-      );
-      return;
+  function formatDate(timestamp) {
+    if (!timestamp || typeof timestamp.toDate !== "function") {
+      return "Date unavailable";
     }
 
-    snapshot.forEach((doc) => {
-      const data = doc.data();
+    return timestamp.toDate().toLocaleString();
+  }
 
-      const card = document.createElement("article");
-      card.className = "announcement-card";
+  // OFFICIAL ANNOUNCEMENTS
 
-      const heading = document.createElement("h3");
-      heading.textContent = data.title || "Official Announcement";
+  async function loadAnnouncements() {
+    announcementList.replaceChildren(
+      makeStatus("Loading announcements...", "announcement-status")
+    );
 
-      const message = document.createElement("p");
-      message.textContent = data.message || "";
+    try {
+      const snapshot = await db.collection("announcements")
+        .orderBy("createdAt", "desc")
+        .get();
 
-      card.appendChild(heading);
-      card.appendChild(message);
+      announcementList.replaceChildren();
 
-      if (data.createdAt && typeof data.createdAt.toDate === "function") {
-        const date = document.createElement("small");
-        date.className = "announcement-date";
-        date.textContent = "Posted: " +
-          data.createdAt.toDate().toLocaleString();
-
-        card.appendChild(date);
+      if (snapshot.empty) {
+        announcementList.appendChild(
+          makeStatus("There are currently no official announcements. Check back soon!",
+            "announcement-status")
+        );
+        return;
       }
 
-      announcementList.appendChild(card);
-    });
+      snapshot.forEach((doc) => {
+        const data = doc.data();
+
+        const card = document.createElement("article");
+        card.className = "announcement-card";
+
+        const heading = document.createElement("h3");
+        heading.textContent = data.title || "Official Announcement";
+
+        const message = document.createElement("p");
+        message.textContent = data.message || "";
+
+        const date = document.createElement("small");
+        date.className = "announcement-date";
+        date.textContent = "Posted: " + formatDate(data.createdAt);
+
+        card.append(heading, message, date);
+        announcementList.appendChild(card);
+      });
+
+    } catch (error) {
+      console.error("Announcement error:", error);
+      announcementList.replaceChildren(
+        makeStatus("Announcements could not be loaded right now.",
+          "announcement-status")
+      );
+    }
   }
 
-  function loadAnnouncements() {
-    if (!window.firebase || !firebase.apps.length) {
-      showAnnouncementStatus(
-        "The announcement service is not available right now."
+  // MEMBER ACCESS
+
+  function updatePostingAccess() {
+    postingAccess.replaceChildren();
+
+    if (!currentUser) {
+      postingAccess.appendChild(
+        makeStatus("Please sign in and verify your email to create posts and comments. Use the Member Login page.",
+          "community-status")
       );
+
+      const link = document.createElement("a");
+      link.href = "member-login.html";
+      link.textContent = "Go to Member Login";
+      postingAccess.appendChild(link);
+      postForm.hidden = true;
       return;
     }
 
-    firebase.firestore()
-      .collection("announcements")
-      .orderBy("createdAt", "desc")
-      .get()
-      .then(displayAnnouncements)
-      .catch((error) => {
-        console.error("Announcement loading error:", error);
+    if (!currentUser.emailVerified) {
+      postingAccess.appendChild(
+        makeStatus("Your email must be verified before you can publish posts or comments.",
+          "community-status")
+      );
+      postForm.hidden = true;
+      return;
+    }
 
-        showAnnouncementStatus(
-          "We couldn't load announcements right now. Please try again later."
-        );
-      });
+    postForm.hidden = false;
+
+    postingAccess.appendChild(
+      makeStatus(
+        isAdmin
+          ? "Administrator access is active. You can publish and moderate community content."
+          : "You are signed in with a verified member account. You can publish posts and comments.",
+        "community-status"
+      )
+    );
   }
 
-  loadAnnouncements();
+  // COMMUNITY POSTS
+
+  async function loadPosts() {
+    postsList.replaceChildren(
+      makeStatus("Loading community posts...", "community-status")
+    );
+
+    try {
+      const snapshot = await db.collection("communityPosts")
+        .orderBy("createdAt", "desc")
+        .get();
+
+      postsList.replaceChildren();
+
+      if (snapshot.empty) {
+        postsList.appendChild(
+          makeStatus("There are no community posts yet. Be the first to share something!",
+            "community-status")
+        );
+        return;
+      }
+
+      for (const doc of snapshot.docs) {
+        await renderPost(doc);
+      }
+
+    } catch (error) {
+      console.error("Community posts error:", error);
+
+      postsList.replaceChildren(
+        makeStatus("Community posts could not be loaded. Please try again later.",
+          "community-status")
+      );
+    }
+  }
+
+  async function renderPost(doc) {
+    const data = doc.data();
+    const postId = doc.id;
+
+    const card = document.createElement("article");
+    card.className = "post-card";
+
+    const heading = document.createElement("h3");
+    heading.textContent = data.title || "Community Post";
+
+    const author = document.createElement("div");
+    author.className = "post-author";
+    author.textContent =
+      data.authorUid === currentUser?.uid
+        ? "Posted by You"
+        : "Community Member";
+
+    const message = document.createElement("p");
+    message.className = "post-message";
+    message.textContent = data.message || "";
+
+    const date = document.createElement("small");
+    date.className = "post-date";
+    date.textContent = "Posted: " + formatDate(data.createdAt);
+
+    card.append(heading, author, message, date);
+
+    const canManage = currentUser &&
+      (isAdmin || data.authorUid === currentUser.uid);
+
+    if (canManage) {
+      const actions = document.createElement("div");
+      actions.className = "post-actions";
+
+      const editButton = makeButton("Edit Post", "small-button", async () => {
+        const newTitle = prompt("Edit your post title:", data.title || "");
+        if (newTitle === null) return;
+
+        const newMessage = prompt("Edit your post message:", data.message || "");
+        if (newMessage === null) return;
+
+        if (!newTitle.trim() || !newMessage.trim()) {
+          alert("The title and message cannot be empty.");
+          return;
+        }
+
+        try {
+          await db.collection("communityPosts").doc(postId).update({
+            title: newTitle.trim(),
+            message: newMessage.trim()
+          });
+
+          await loadPosts();
+        } catch (error) {
+          console.error(error);
+          alert("Unable to edit this post. Please check your permissions.");
+        }
+      });
+
+      const deleteButton = makeButton("Delete Post", "small-button delete-button", async () => {
+        if (!confirm("Are you sure you want to delete this post? Its comments will also need to be removed separately.")) {
+          return;
+        }
+
+        try {
+          await db.collection("communityPosts").doc(postId).delete();
+          await loadPosts();
+        } catch (error) {
+          console.error(error);
+          alert("Unable to delete this post. Please check your permissions.");
+        }
+      });
+
+      actions.append(editButton, deleteButton);
+      card.appendChild(actions);
+    }
+
+    // COMMENTS
+
+    const commentsArea = document.createElement("section");
+    commentsArea.className = "comments-area";
+
+    const commentsHeading = document.createElement("h4");
+    commentsHeading.textContent = "💬 Comments";
+
+    const commentsList = document.createElement("div");
+    commentsList.className = "comments-list";
+    commentsList.appendChild(
+      makeStatus("Loading comments...", "community-status")
+    );
+
+    commentsArea.append(commentsHeading, commentsList);
+
+    async function loadComments() {
+      commentsList.replaceChildren(
+        makeStatus("Loading comments...", "community-status")
+      );
+
+      try {
+        const snapshot = await db.collection("communityPosts")
+          .doc(postId)
+          .collection("comments")
+          .orderBy("createdAt", "asc")
+          .get();
+
+        commentsList.replaceChildren();
+
+        if (snapshot.empty) {
+          commentsList.appendChild(
+            makeStatus("No comments yet.", "community-status")
+          );
+        }
+
+        snapshot.forEach((commentDoc) => {
+          const commentData = commentDoc.data();
+          const commentId = commentDoc.id;
+
+          const comment = document.createElement("div");
+          comment.className = "comment";
+
+          const commentAuthor = document.createElement("div");
+          commentAuthor.className = "comment-author";
+          commentAuthor.textContent =
+            commentData.authorUid === currentUser?.uid
+              ? "You"
+              : "Community Member";
+
+          const commentMessage = document.createElement("p");
+          commentMessage.className = "comment-message";
+          commentMessage.textContent = commentData.message || "";
+
+          const commentDate = document.createElement("small");
+          commentDate.className = "comment-date";
+          commentDate.textContent = formatDate(commentData.createdAt);
+
+          comment.append(commentAuthor, commentMessage, commentDate);
+
+          const canManageComment = currentUser &&
+            (isAdmin || commentData.authorUid === currentUser.uid);
+
+          if (canManageComment) {
+            const actions = document.createElement("div");
+            actions.className = "comment-actions";
+
+            const editComment = makeButton("Edit", "small-button", async () => {
+              const newMessage = prompt(
+                "Edit your comment:",
+                commentData.message || ""
+              );
+
+              if (newMessage === null) return;
+
+              if (!newMessage.trim()) {
+                alert("A comment cannot be empty.");
+                return;
+              }
+
+              try {
+                await db.collection("communityPosts")
+                  .doc(postId)
+                  .collection("comments")
+                  .doc(commentId)
+                  .update({ message: newMessage.trim() });
+
+                await loadComments();
+              } catch (error) {
+                console.error(error);
+                alert("Unable to edit this comment.");
+              }
+            });
+
+            const deleteComment = makeButton(
+              "Delete",
+              "small-button delete-button",
+              async () => {
+                if (!confirm("Delete this comment?")) return;
+
+                try {
+                  await db.collection("communityPosts")
+                    .doc(postId)
+                    .collection("comments")
+                    .doc(commentId)
+                    .delete();
+
+                  await loadComments();
+                } catch (error) {
+                  console.error(error);
+                  alert("Unable to delete this comment.");
+                }
+              }
+            );
+
+            actions.append(editComment, deleteComment);
+            comment.appendChild(actions);
+          }
+
+          commentsList.appendChild(comment);
+        });
+
+      } catch (error) {
+        console.error("Comment loading error:", error);
+
+        commentsList.replaceChildren(
+          makeStatus("Comments could not be loaded.",
+            "community-status")
+        );
+      }
+    }
+
+    await loadComments();
+
+    // COMMENT FORM
+
+    if (currentUser && currentUser.emailVerified) {
+      const commentForm = document.createElement("form");
+      commentForm.className = "community-form comment-form";
+
+      const commentInput = document.createElement("textarea");
+      commentInput.maxLength = 1000;
+      commentInput.placeholder = "Write a comment...";
+      commentInput.required = true;
+
+      const submitComment = document.createElement("button");
+      submitComment.type = "submit";
+      submitComment.className = "gold-button";
+      submitComment.textContent = "Post Comment";
+
+      const commentStatus = document.createElement("p");
+      commentStatus.setAttribute("aria-live", "polite");
+
+      commentForm.append(commentInput, submitComment, commentStatus);
+
+      commentForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        const commentText = commentInput.value.trim();
+        if (!commentText) return;
+
+        submitComment.disabled = true;
+        commentStatus.textContent = "Publishing comment...";
+
+        try {
+          await db.collection("communityPosts")
+            .doc(postId)
+            .collection("comments")
+            .add({
+              message: commentText,
+              authorUid: currentUser.uid,
+              createdAt: firebase.firestore.FieldValue.serverTimestamp()
+            });
+
+          commentInput.value = "";
+          commentStatus.textContent = "Comment published!";
+          await loadComments();
+
+        } catch (error) {
+          console.error("Comment publishing error:", error);
+          commentStatus.textContent =
+            "Unable to publish. Check that your account is verified.";
+        } finally {
+          submitComment.disabled = false;
+        }
+      });
+
+      commentsArea.appendChild(commentForm);
+    }
+
+    card.appendChild(commentsArea);
+    postsList.appendChild(card);
+  }
+
+  // CREATE A COMMUNITY POST
+
+  postForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    if (!currentUser || !currentUser.emailVerified) {
+      postFormStatus.textContent =
+        "A verified member account is required.";
+      return;
+    }
+
+    const title = document.getElementById("post-title").value.trim();
+    const message = document.getElementById("post-message").value.trim();
+
+    if (!title || !message) {
+      postFormStatus.textContent = "Please complete both fields.";
+      return;
+    }
+
+    const submitButton = postForm.querySelector("button[type='submit']");
+    submitButton.disabled = true;
+    postFormStatus.textContent = "Publishing your post...";
+
+    try {
+      await db.collection("communityPosts").add({
+        title: title,
+        message: message,
+        authorUid: currentUser.uid,
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+
+      postForm.reset();
+      postFormStatus.textContent = "Your post has been published!";
+      await loadPosts();
+
+    } catch (error) {
+      console.error("Post publishing error:", error);
+      postFormStatus.textContent =
+        "Unable to publish. Make sure your email is verified and try again.";
+    } finally {
+      submitButton.disabled = false;
+    }
+  });
+
+  // START FIREBASE AND AUTHENTICATION
+
+  try {
+    if (!window.firebaseDbReady) {
+      throw new Error("Firebase initialization was not found.");
+    }
+
+    db = await window.firebaseDbReady;
+
+    await loadAnnouncements();
+
+    window.auth.onAuthStateChanged(async (user) => {
+      currentUser = user;
+      isAdmin = false;
+
+      if (user) {
+        try {
+          await user.reload();
+          currentUser = window.auth.currentUser;
+
+          const tokenResult = await currentUser.getIdTokenResult();
+          isAdmin = tokenResult.claims.admin === true;
+        } catch (error) {
+          console.error("Unable to check account permissions:", error);
+        }
+      }
+
+      updatePostingAccess();
+      await loadPosts();
+    });
+
+  } catch (error) {
+    console.error("Community Hub startup error:", error);
+
+    announcementList.replaceChildren(
+      makeStatus("The announcement service is temporarily unavailable.",
+        "announcement-status")
+    );
+
+    postsList.replaceChildren(
+      makeStatus("The community service is temporarily unavailable.",
+        "community-status")
+    );
+
+    postingAccess.replaceChildren(
+      makeStatus("Member services are temporarily unavailable.",
+        "community-status")
+    );
+  }
+
+})();
 </script>
 
 </body>
