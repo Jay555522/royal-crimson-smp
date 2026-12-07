@@ -7,6 +7,63 @@
   <meta name="description" content="The official home of the Royal Crimson SMP — a community of kingdoms, leadership, alliances, and history.">
   <title>The Royal Crimson SMP | Official Website</title>
   <link rel="stylesheet" href="style.css">
+  <style>
+    .support-section {
+      text-align: center;
+      padding: 65px 24px;
+      margin: 35px auto;
+      max-width: 1050px;
+      background: linear-gradient(145deg, #35101b, #17171b);
+      border: 1px solid #c8a45b;
+      border-radius: 16px;
+      box-shadow: 0 12px 35px rgba(0,0,0,.25);
+    }
+
+    .support-section .eyebrow {
+      color: #d8b96f;
+      letter-spacing: 2px;
+    }
+
+    .support-section h2 {
+      color: #e3c47c;
+      margin: 12px 0;
+    }
+
+    .support-section p {
+      color: #f0e9e5;
+      max-width: 650px;
+      margin: 12px auto;
+      line-height: 1.8;
+    }
+
+    .support-crown {
+      font-size: 42px;
+      margin-bottom: 10px;
+    }
+
+    .support-button {
+      display: inline-block;
+      margin-top: 22px;
+      padding: 15px 28px;
+      background: linear-gradient(135deg, #c8a45b, #e6cb85);
+      color: #24131a;
+      text-decoration: none;
+      font-weight: 800;
+      border-radius: 8px;
+      transition: transform .2s, box-shadow .2s;
+    }
+
+    .support-button:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 7px 20px rgba(200,164,91,.3);
+    }
+
+    .support-note {
+      font-size: 13px;
+      opacity: .8;
+      margin-top: 20px !important;
+    }
+  </style>
 </head>
 <body>
   <header class="site-header">
@@ -17,18 +74,18 @@
 
     <button class="menu-toggle" aria-label="Toggle navigation" aria-expanded="false">☰</button>
 
- <nav class="nav" aria-label="Main navigation">
-  <a href="index.html#about">About</a>
-  <a href="index.html#groups">Groups</a>
-  <a href="community-hub.html">Community Hub</a>
-  <a href="reigm-empire.html">Reigm Empire</a>
-  <a href="zephyrial-empire.html">Zephyrial Empire</a>
-  <a href="endoria.html">Endoria</a>
-  <a href="security-team.html">Security Team</a>
-  <a href="index.html#rules">Rules</a>
-  <a href="index.html#join">Join</a>
-  <a href="index.html#gallery">Gallery</a>
-</nav>
+    <nav class="nav" aria-label="Main navigation">
+      <a href="index.html#about">About</a>
+      <a href="index.html#groups">Groups</a>
+      <a href="community-hub.html">Community Hub</a>
+      <a href="reigm-empire.html">Reigm Empire</a>
+      <a href="zephyrial-empire.html">Zephyrial Empire</a>
+      <a href="endoria.html">Endoria</a>
+      <a href="security-team.html">Security Team</a>
+      <a href="index.html#rules">Rules</a>
+      <a href="index.html#join">Join</a>
+      <a href="index.html#gallery">Gallery</a>
+    </nav>
 
     <a href="admin-login.html" class="nav-link">Administrator Login</a>
     <a href="member-login.html" class="nav-link">Member Login / Sign Up</a>
@@ -75,103 +132,81 @@
       </div>
 
       <div class="group-grid">
-
-        <!-- REIGM EMPIRE -->
         <article class="group-card featured">
           <div class="card-top">
             <span class="card-index">01</span>
             <span class="status">Established</span>
           </div>
-
           <figure class="flag-display">
             <img src="reigm-empire-official-flag 2.jpeg" alt="Official Reigm Empire flag">
             <figcaption>Official Reigm Empire Flag</figcaption>
           </figure>
-
           <h3>Reigm Empire</h3>
           <p class="group-tagline">An Empire of Peace and Justice</p>
           <p>The oldest kingdom in the Royal Crimson SMP, founded on September 3, 1966.</p>
-
           <dl>
             <div><dt>Ruler</dt><dd>King Legoman1927</dd></div>
             <div><dt>Military</dt><dd>The Royal Army</dd></div>
           </dl>
-
           <a class="button button-primary" href="reigm-empire.html">View Reigm Empire</a>
         </article>
 
-        <!-- ZEPHYRIAL EMPIRE -->
         <article class="group-card">
           <div class="card-top">
             <span class="card-index">02</span>
             <span class="status">Established</span>
           </div>
-
           <figure class="flag-display">
             <img src="77C5F3F1-02F2-4909-9609-2E83E7E13FF4.png" alt="Official Zephyrial Empire flag with a golden-yellow sun">
             <figcaption>Official Zephyrial Empire Flag</figcaption>
           </figure>
-
           <h3>Zephyrial Empire</h3>
           <p class="group-tagline">Friendship and working together</p>
           <p>An independent empire and one of the established groups in the SMP.</p>
-
           <dl>
             <div><dt>Founder</dt><dd>King Jack</dd></div>
             <div><dt>Military</dt><dd>Zephyrial Army</dd></div>
           </dl>
-
           <a class="button button-primary" href="zephyrial-empire.html">View Zephyrial Empire</a>
         </article>
 
-        <!-- ENDORIA -->
         <article class="group-card">
           <div class="card-top">
             <span class="card-index">03</span>
             <span class="status">Established</span>
           </div>
-
           <figure class="flag-display">
             <img src="endoria-official-flag 2.jpeg" alt="Official Endoria flag">
             <figcaption>Official Endoria Flag</figcaption>
           </figure>
-
           <h3>Endoria</h3>
           <p class="group-tagline">Realm of the Ender King</p>
           <p>A kingdom with its own identity and place in the history of the SMP.</p>
-
           <dl>
             <div><dt>Founder</dt><dd>King William</dd></div>
             <div><dt>Current ruler</dt><dd>King William’s son (name not yet known)</dd></div>
           </dl>
-
           <a class="button button-primary" href="endoria.html">View Endoria</a>
         </article>
 
-        <!-- SECURITY TEAM -->
         <article class="group-card">
           <div class="card-top">
             <span class="card-index">04</span>
             <span class="status">Active organization</span>
           </div>
-
           <figure class="flag-display">
             <img src="royal-smp-security-team-banner 2.jpeg" alt="Official Royal SMP Security Team banner with a golden-orange sun emblem">
             <figcaption>Official Security Team Banner</figcaption>
           </figure>
-
           <h3>Royal SMP Security Team</h3>
           <p class="group-tagline">Independent organization</p>
           <p>Founded by the citizens after the Great War to prevent and stop conflicts between kingdoms.</p>
-
           <dl>
             <div><dt>Leader</dt><dd>Jayme</dd></div>
             <div><dt>Headquarters</dt><dd>Spawn</dd></div>
           </dl>
-
           <a class="button button-primary" href="security-team.html">View Security Team</a>
         </article>
-
       </div>
     </section>
 
@@ -182,7 +217,6 @@
         <h2>Every kingdom has a story.</h2>
         <p>The SMP’s history includes alliances, changing leadership, and the Great War. Reigm and Zephyrial allied against Endoria; both were forced to retreat, and there was no winner. The Royal SMP Security Team was founded by citizens afterward to help prevent future conflicts between kingdoms.</p>
       </div>
-
       <div class="history-date">
         <strong>1966</strong>
         <span>Reigm Empire founded<br>September 3, 1966</span>
@@ -196,39 +230,11 @@
         <h2>Official Server Rules</h2>
         <p>Help keep the Royal Crimson SMP welcoming and enjoyable for everyone.</p>
       </div>
-
       <div class="rules-grid">
-        <div class="rule">
-          <span>01</span>
-          <div>
-            <h3>Respect everyone</h3>
-            <p>Treat other players, kingdom leaders, and organizations respectfully.</p>
-          </div>
-        </div>
-
-        <div class="rule">
-          <span>02</span>
-          <div>
-            <h3>No bullying</h3>
-            <p>Bullying and harassment are not allowed.</p>
-          </div>
-        </div>
-
-        <div class="rule">
-          <span>03</span>
-          <div>
-            <h3>No cursing</h3>
-            <p>Keep language appropriate for the community.</p>
-          </div>
-        </div>
-
-        <div class="rule">
-          <span>04</span>
-          <div>
-            <h3>Follow server rules</h3>
-            <p>All members are expected to follow the server's rules and decisions.</p>
-          </div>
-        </div>
+        <div class="rule"><span>01</span><div><h3>Respect everyone</h3><p>Treat other players, kingdom leaders, and organizations respectfully.</p></div></div>
+        <div class="rule"><span>02</span><div><h3>No bullying</h3><p>Bullying and harassment are not allowed.</p></div></div>
+        <div class="rule"><span>03</span><div><h3>No cursing</h3><p>Keep language appropriate for the community.</p></div></div>
+        <div class="rule"><span>04</span><div><h3>Follow server rules</h3><p>All members are expected to follow the server's rules and decisions.</p></div></div>
       </div>
     </section>
 
@@ -239,23 +245,10 @@
         <h2>Interested in joining?</h2>
         <p>The Royal Crimson SMP is played on Minecraft Bedrock Edition. Players must contact the owner to request membership and wait for approval.</p>
       </div>
-
       <div class="join-steps">
-        <div>
-          <span>1</span>
-          <p>Contact the server owner through an official community channel.</p>
-        </div>
-
-        <div>
-          <span>2</span>
-          <p>Request membership and wait for approval.</p>
-        </div>
-
-        <div>
-          <span>3</span>
-          <p>Approved members receive the connection details privately.</p>
-        </div>
-
+        <div><span>1</span><p>Contact the server owner through an official community channel.</p></div>
+        <div><span>2</span><p>Request membership and wait for approval.</p></div>
+        <div><span>3</span><p>Approved members receive the connection details privately.</p></div>
         <p class="privacy-note">Server connection details are shared only with approved members.</p>
       </div>
     </section>
@@ -267,43 +260,11 @@
         <h2>Official Community Links</h2>
         <p>Follow the SMP and keep up with community updates.</p>
       </div>
-
       <div class="social-links">
-        <a href="https://www.tiktok.com/@parrotx2634254" target="_blank" rel="noopener noreferrer">
-          <span>♪</span>
-          <div>
-            <strong>TikTok</strong>
-            <small>@parrotx2634254</small>
-          </div>
-          <b>↗</b>
-        </a>
-
-        <a href="https://www.instagram.com/parrotx250/" target="_blank" rel="noopener noreferrer">
-          <span>◎</span>
-          <div>
-            <strong>Instagram</strong>
-            <small>@parrotx250</small>
-          </div>
-          <b>↗</b>
-        </a>
-
-        <a href="https://discord.gg/pt2bNhcgC" target="_blank" rel="noopener noreferrer">
-          <span>◈</span>
-          <div>
-            <strong>Discord</strong>
-            <small>Join the community</small>
-          </div>
-          <b>↗</b>
-        </a>
-
-        <a href="https://www.youtube.com/@ReigmEmpire24" target="_blank" rel="noopener noreferrer">
-          <span>▶</span>
-          <div>
-            <strong>YouTube</strong>
-            <small>@ReigmEmpire24</small>
-          </div>
-          <b>↗</b>
-        </a>
+        <a href="https://www.tiktok.com/@parrotx2634254" target="_blank" rel="noopener noreferrer"><span>♪</span><div><strong>TikTok</strong><small>@parrotx2634254</small></div><b>↗</b></a>
+        <a href="https://www.instagram.com/parrotx250/" target="_blank" rel="noopener noreferrer"><span>◎</span><div><strong>Instagram</strong><small>@parrotx250</small></div><b>↗</b></a>
+        <a href="https://discord.gg/pt2bNhcgC" target="_blank" rel="noopener noreferrer"><span>◈</span><div><strong>Discord</strong><small>Join the community</small></div><b>↗</b></a>
+        <a href="https://www.youtube.com/@ReigmEmpire24" target="_blank" rel="noopener noreferrer"><span>▶</span><div><strong>YouTube</strong><small>@ReigmEmpire24</small></div><b>↗</b></a>
       </div>
     </section>
 
@@ -314,30 +275,37 @@
         <h2>Gallery</h2>
         <p>Snapshots of kingdoms, builds, flags, and memorable SMP events.</p>
       </div>
-
       <div class="gallery-grid">
         <figure class="gallery-photo">
           <img src="smp-screenshot-1 2.jpeg" alt="Minecraft character display inside a Reigm Empire castle area">
-          <figcaption>
-            <strong>Royal Character Display</strong>
-            <small>Royal Crimson SMP screenshot</small>
-          </figcaption>
+          <figcaption><strong>Royal Character Display</strong><small>Royal Crimson SMP screenshot</small></figcaption>
         </figure>
-
         <figure class="gallery-photo">
           <img src="smp-screenshot-2 2.jpeg" alt="Minecraft character standing in front of a castle and water feature">
-          <figcaption>
-            <strong>Castle Grounds</strong>
-            <small>Royal Crimson SMP screenshot</small>
-          </figcaption>
+          <figcaption><strong>Castle Grounds</strong><small>Royal Crimson SMP screenshot</small></figcaption>
         </figure>
-
         <div class="gallery-slot">
           <span>03</span>
           <strong>More SMP Moments</strong>
           <small>More screenshots coming soon</small>
         </div>
       </div>
+    </section>
+
+    <!-- SUPPORT THE SMP -->
+    <section class="support-section" id="support">
+      <div class="support-crown">👑</div>
+      <p class="eyebrow">SUPPORT OUR KINGDOM</p>
+      <h2>Support the Royal Crimson SMP</h2>
+      <p>Help us keep our kingdom growing! If you enjoy the Royal Crimson SMP and would like to support the server, you can send an optional contribution through Cash App.</p>
+      <p>Every bit of support is appreciated. Thank you for being part of our community!</p>
+      <a class="support-button"
+         href="https://cash.app/$JosephHaines90"
+         target="_blank"
+         rel="noopener noreferrer">
+        Support Us on Cash App
+      </a>
+      <p class="support-note">Contributions are completely optional. Everyone is welcome, whether or not they contribute.</p>
     </section>
   </main>
 
@@ -347,7 +315,6 @@
       <span class="brand-mark">RC</span>
       <span>THE ROYAL CRIMSON SMP</span>
     </a>
-
     <p>A Community of Kingdoms. A Legacy of Leadership.</p>
     <small>© <span id="year"></span> Royal Crimson SMP. Community website.</small>
   </footer>
@@ -434,4 +401,3 @@
   </script>
 </body>
 </html>
-
