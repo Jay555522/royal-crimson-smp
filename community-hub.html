@@ -1,0 +1,315 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="The official Royal Crimson SMP Community Hub.">
+  <title>Community Hub | Royal Crimson SMP</title>
+
+  <link rel="stylesheet" href="style.css">
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: #171015;
+      color: #f8edf0;
+      font-family: 'DM Sans', Arial, sans-serif;
+    }
+
+    header {
+      text-align: center;
+      padding: 65px 20px;
+      background: linear-gradient(135deg, #510b20, #a51c3d);
+      border-bottom: 3px solid #d6ad57;
+    }
+
+    header h1 {
+      color: #ffe2a0;
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: clamp(30px, 5vw, 48px);
+      margin: 0;
+    }
+
+    header p {
+      color: #f8e6c3;
+      font-size: 17px;
+    }
+
+    nav {
+      background: #211019;
+      padding: 15px;
+      text-align: center;
+      border-bottom: 1px solid #68402c;
+    }
+
+    nav a {
+      display: inline-block;
+      color: #f5cf83;
+      text-decoration: none;
+      margin: 7px 12px;
+      font-weight: bold;
+    }
+
+    nav a:hover { color: white; }
+
+    main {
+      max-width: 1050px;
+      margin: 35px auto;
+      padding: 15px;
+    }
+
+    .welcome {
+      text-align: center;
+      padding: 35px 20px;
+      background: linear-gradient(135deg, #351321, #64152c);
+      border: 1px solid #c59a4a;
+      border-radius: 14px;
+      margin-bottom: 28px;
+    }
+
+    .welcome h2 {
+      color: #ffe0a0;
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 29px;
+    }
+
+    .welcome p {
+      line-height: 1.8;
+      max-width: 750px;
+      margin: 12px auto;
+    }
+
+    .section-title {
+      color: #f2c66f;
+      font-family: 'Playfair Display', Georgia, serif;
+      border-bottom: 1px solid #65402e;
+      padding-bottom: 12px;
+    }
+
+    .hub-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 18px;
+      margin: 22px 0 35px;
+    }
+
+    .hub-card {
+      background: #24141d;
+      border: 1px solid #81502e;
+      border-radius: 12px;
+      padding: 24px;
+      text-align: center;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+
+    .hub-card:hover {
+      transform: translateY(-4px);
+      border-color: #d6ad57;
+    }
+
+    .hub-card h3 {
+      color: #ffdc91;
+      margin-top: 0;
+    }
+
+    .hub-card p {
+      color: #dfcbd2;
+      line-height: 1.6;
+      min-height: 50px;
+    }
+
+    .hub-card a {
+      display: inline-block;
+      background: #8d1834;
+      color: #fff2d4;
+      border: 1px solid #d6ad57;
+      border-radius: 7px;
+      padding: 11px 17px;
+      margin-top: 10px;
+      text-decoration: none;
+      font-weight: bold;
+    }
+
+    .hub-card a:hover {
+      background: #b32649;
+    }
+
+    .info-panel {
+      background: #24141d;
+      border: 1px solid #65402e;
+      border-radius: 12px;
+      padding: 25px;
+      margin: 25px 0;
+      line-height: 1.8;
+    }
+
+    .info-panel h2 {
+      color: #f2c66f;
+      font-family: 'Playfair Display', Georgia, serif;
+    }
+
+    .member-notice {
+      border-left: 4px solid #d6ad57;
+      padding: 12px 17px;
+      background: #351b28;
+      margin-top: 18px;
+    }
+
+    footer {
+      background: #211019;
+      border-top: 2px solid #d6ad57;
+      text-align: center;
+      padding: 25px 15px;
+      color: #d8bdc6;
+      margin-top: 45px;
+    }
+
+    footer strong { color: #f2c66f; }
+
+    @media (max-width: 600px) {
+      header { padding: 45px 15px; }
+      nav a { margin: 6px; }
+      .hub-card p { min-height: auto; }
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <h1>👑 Royal Crimson SMP</h1>
+  <p>Official Community Hub</p>
+  <p>A Community of Kingdoms. A Legacy of Leadership.</p>
+</header>
+
+<nav>
+  <a href="index.html">Home</a>
+  <a href="community-hub.html">Community Hub</a>
+  <a href="member-login.html">Member Login</a>
+  <a href="reigm-empire.html">Reigm</a>
+  <a href="zephyrial-empire.html">Zephyrial</a>
+  <a href="endoria.html">Endoria</a>
+  <a href="security-team.html">Security Team</a>
+</nav>
+
+<main>
+
+  <section class="welcome">
+    <h2>Welcome to Our Community</h2>
+
+    <p>
+      Welcome to the official gathering place of the Royal Crimson SMP!
+      Discover our kingdoms, meet our community, explore our groups,
+      and follow the latest developments across the server.
+    </p>
+
+    <p>
+      Whether you are already a member or just discovering us,
+      there is a place for you here.
+    </p>
+  </section>
+
+  <h2 class="section-title">🏰 Explore Our Kingdoms</h2>
+
+  <section class="hub-grid">
+
+    <article class="hub-card">
+      <h3>👑 Reigm Empire</h3>
+      <p>An Empire of Peace and Justice.</p>
+      <a href="reigm-empire.html">Explore Reigm</a>
+    </article>
+
+    <article class="hub-card">
+      <h3>☀️ Zephyrial Empire</h3>
+      <p>Friendship and working together.</p>
+      <a href="zephyrial-empire.html">Explore Zephyrial</a>
+    </article>
+
+    <article class="hub-card">
+      <h3>🟣 Endoria</h3>
+      <p>A realm built around security, opportunity, and community.</p>
+      <a href="endoria.html">Explore Endoria</a>
+    </article>
+
+    <article class="hub-card">
+      <h3>🛡️ Security Team</h3>
+      <p>Working to help maintain peace between the kingdoms.</p>
+      <a href="security-team.html">Meet the Team</a>
+    </article>
+
+  </section>
+
+  <h2 class="section-title">📢 Community Information</h2>
+
+  <section class="hub-grid">
+
+    <article class="hub-card">
+      <h3>📋 Official Announcements</h3>
+      <p>Visit the member portal for official server announcements.</p>
+      <a href="member-login.html">Member Portal</a>
+    </article>
+
+    <article class="hub-card">
+      <h3>👥 Become a Member</h3>
+      <p>Create an account to access member features and participate.</p>
+      <a href="member-login.html">Join the Members</a>
+    </article>
+
+    <article class="hub-card">
+      <h3>💬 Join Our Discord</h3>
+      <p>Connect with the Royal Crimson SMP community.</p>
+      <a href="https://discord.gg/pt2bNhcgC"
+         target="_blank"
+         rel="noopener noreferrer">Join Discord</a>
+    </article>
+
+    <article class="hub-card">
+      <h3>▶️ Watch Our Videos</h3>
+      <p>Explore videos from the Royal Crimson SMP.</p>
+      <a href="https://www.youtube.com/@ReigmEmpire24"
+         target="_blank"
+         rel="noopener noreferrer">Watch Videos</a>
+    </article>
+
+  </section>
+
+  <section class="info-panel">
+    <h2>🛡️ Community Participation</h2>
+
+    <p>
+      Everyone can explore the public Community Hub and learn about
+      the Royal Crimson SMP.
+    </p>
+
+    <div class="member-notice">
+      <strong>Member Access Required</strong>
+      <p>
+        Posting, commenting, and uploading will require a registered
+        member account. This helps protect our community and its members.
+      </p>
+    </div>
+  </section>
+
+  <section class="info-panel">
+    <h2>👑 Our Community</h2>
+
+    <p>
+      The Royal Crimson SMP brings together kingdoms, leaders,
+      soldiers, and community members in one shared world.
+      Explore, discover, and become part of our story.
+    </p>
+  </section>
+
+</main>
+
+<footer>
+  <p><strong>The Royal Crimson SMP</strong></p>
+  <p>A Community of Kingdoms. A Legacy of Leadership.</p>
+  <small>By LegoMan1927</small>
+</footer>
+
+</body>
+</html>
