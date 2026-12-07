@@ -158,6 +158,50 @@
       margin-top: 18px;
     }
 
+    /* Official announcements */
+
+    .announcement-list {
+      display: grid;
+      gap: 16px;
+      margin-top: 20px;
+    }
+
+    .announcement-card {
+      background: #351b28;
+      border: 1px solid #81502e;
+      border-left: 4px solid #d6ad57;
+      border-radius: 10px;
+      padding: 20px;
+    }
+
+    .announcement-card h3 {
+      color: #ffdc91;
+      margin: 0 0 10px;
+      font-family: 'Playfair Display', Georgia, serif;
+    }
+
+    .announcement-card p {
+      color: #f1dfe5;
+      line-height: 1.8;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .announcement-date {
+      display: block;
+      color: #cdb5bd;
+      font-size: 13px;
+      margin-top: 12px;
+    }
+
+    .announcement-status {
+      color: #dfcbd2;
+      text-align: center;
+      padding: 20px;
+      background: #351b28;
+      border-radius: 8px;
+    }
+
     footer {
       background: #211019;
       border-top: 2px solid #d6ad57;
@@ -242,15 +286,26 @@
 
   </section>
 
-  <h2 class="section-title">📢 Community Information</h2>
+  <!-- LIVE OFFICIAL ANNOUNCEMENTS -->
+
+  <h2 class="section-title">📢 Official Server Announcements</h2>
+
+  <section class="info-panel">
+    <p>
+      Stay up to date with the latest official news from
+      the Royal Crimson SMP leadership.
+    </p>
+
+    <div id="announcement-list" class="announcement-list">
+      <div class="announcement-status">
+        Loading official announcements...
+      </div>
+    </div>
+  </section>
+
+  <h2 class="section-title">🌐 Community Information</h2>
 
   <section class="hub-grid">
-
-    <article class="hub-card">
-      <h3>📋 Official Announcements</h3>
-      <p>Visit the member portal for official server announcements.</p>
-      <a href="member-login.html">Member Portal</a>
-    </article>
 
     <article class="hub-card">
       <h3>👥 Become a Member</h3>
@@ -310,6 +365,89 @@
   <p>A Community of Kingdoms. A Legacy of Leadership.</p>
   <small>By LegoMan1927</small>
 </footer>
+
+<!-- FIREBASE -->
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase-auth.js"></script>
+
+<script>
+  const announcementList = document.getElementById("announcement-list");
+
+  function showAnnouncementStatus(message) {
+    announcementList.replaceChildren();
+
+    const status = document.createElement("div");
+    status.className = "announcement-status";
+    status.textContent = message;
+
+    announcementList.appendChild(status);
+  }
+
+  function displayAnnouncements(snapshot) {
+    announcementList.replaceChildren();
+
+    if (snapshot.empty) {
+      showAnnouncementStatus(
+        "There are currently no official announcements. Check back soon!"
+      );
+      return;
+    }
+
+    snapshot.forEach((doc) => {
+      const data = doc.data();
+
+      const card = document.createElement("article");
+      card.className = "announcement-card";
+
+      const heading = document.createElement("h3");
+      heading.textContent = data.title || "Official Announcement";
+
+      const message = document.createElement("p");
+      message.textContent = data.message || "";
+
+      card.appendChild(heading);
+      card.appendChild(message);
+
+      if (data.createdAt && typeof data.createdAt.toDate === "function") {
+        const date = document.createElement("small");
+        date.className = "announcement-date";
+        date.textContent = "Posted: " +
+          data.createdAt.toDate().toLocaleString();
+
+        card.appendChild(date);
+      }
+
+      announcementList.appendChild(card);
+    });
+  }
+
+  function loadAnnouncements() {
+    if (!window.firebase || !firebase.apps.length) {
+      showAnnouncementStatus(
+        "The announcement service is not available right now."
+      );
+      return;
+    }
+
+    firebase.firestore()
+      .collection("announcements")
+      .orderBy("createdAt", "desc")
+      .get()
+      .then(displayAnnouncements)
+      .catch((error) => {
+        console.error("Announcement loading error:", error);
+
+        showAnnouncementStatus(
+          "We couldn't load announcements right now. Please try again later."
+        );
+      });
+  }
+
+  loadAnnouncements();
+</script>
 
 </body>
 </html>
