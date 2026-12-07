@@ -1,5 +1,4 @@
 
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -162,6 +161,20 @@
 
     .card-link:hover { background: #b52a4c; }
 
+    .hub-card {
+      border: 2px solid var(--gold);
+      background: linear-gradient(145deg, #4a192b, #29131e);
+    }
+
+    .hub-card .card-link {
+      background: var(--gold);
+      color: #241019;
+    }
+
+    .hub-card .card-link:hover {
+      background: var(--light-gold);
+    }
+
     .announcement {
       background: var(--card);
       border-left: 4px solid var(--gold);
@@ -231,6 +244,7 @@
 
 <nav id="member-nav" aria-label="Member navigation" hidden>
   <a href="index.html">Home</a>
+  <a href="community-hub.html">🛡️ Community Hub</a>
   <a href="reigm-empire.html">Reigm</a>
   <a href="zephyrial-empire.html">Zephyrial</a>
   <a href="endoria.html">Endoria</a>
@@ -311,6 +325,16 @@
     </p>
 
     <div class="community-grid">
+
+      <article class="community-card hub-card">
+        <h3>🛡️ Community Hub</h3>
+        <p>
+          Visit the official community space to read announcements,
+          create posts, share updates, and talk with other members.
+        </p>
+        <a class="card-link" href="community-hub.html">Enter Community Hub</a>
+      </article>
+
       <article class="community-card">
         <h3>💬 Discord</h3>
         <p>Join the official Royal Crimson SMP Discord community.</p>
@@ -338,6 +362,7 @@
         <a class="card-link" href="https://www.youtube.com/@ReigmEmpire24"
            target="_blank" rel="noopener noreferrer">Watch YouTube</a>
       </article>
+
     </div>
   </section>
 
@@ -393,6 +418,7 @@
 
   function redirectToLogin(message) {
     accessStatus.innerHTML = "";
+
     const heading = document.createElement("h2");
     const paragraph = document.createElement("p");
 
@@ -450,7 +476,6 @@
     }
 
     try {
-      // Refresh account information from Firebase
       await user.reload();
 
       const currentUser = auth.currentUser;
