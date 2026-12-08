@@ -2,241 +2,416 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Official Royal Crimson SMP Administration Dashboard.">
-  <title>Administration Dashboard | Royal Crimson SMP</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Official Royal Crimson SMP Administration Dashboard.">
+<title>Royal Administration Center | Royal Crimson SMP</title>
 
-  <style>
-    * { box-sizing: border-box; }
+<style>
+* {
+  box-sizing: border-box;
+}
 
-    body {
-      margin: 0;
-      font-family: Georgia, serif;
-      background: #12090e;
-      color: #f8edf0;
-    }
+:root {
+  --crimson: #a51c3d;
+  --deep-crimson: #650c25;
+  --gold: #d6ad57;
+  --light-gold: #ffe2a0;
+  --panel: rgba(29, 15, 23, 0.94);
+  --panel-light: rgba(65, 24, 40, 0.94);
+  --border: #81502e;
+}
 
-    header {
-      background: linear-gradient(135deg, #650c25, #a51c3d);
-      padding: 35px 20px;
-      text-align: center;
-      border-bottom: 3px solid #d6ad57;
-    }
+html {
+  scroll-behavior: smooth;
+}
 
-    header h1 {
-      color: #ffe2a0;
-      margin: 0;
-      font-size: 32px;
-    }
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: Georgia, serif;
+  background:
+    linear-gradient(rgba(12, 7, 12, 0.72), rgba(12, 7, 12, 0.88)),
+    url("images/royal-login-background.png") center center / cover fixed;
+  background-color: #12090e;
+  color: #f8edf0;
+}
 
-    nav {
-      background: #211019;
-      padding: 15px;
-      text-align: center;
-      border-bottom: 1px solid #68402c;
-    }
+header {
+  text-align: center;
+  padding: 38px 18px 30px;
+  background: linear-gradient(
+    135deg,
+    rgba(65, 7, 25, 0.95),
+    rgba(145, 20, 52, 0.91)
+  );
+  border-bottom: 3px solid var(--gold);
+  box-shadow: 0 5px 25px rgba(0,0,0,0.45);
+}
 
-    nav a {
-      display: inline-block;
-      color: #f5cf83;
-      text-decoration: none;
-      margin: 8px 12px;
-      font-weight: bold;
-    }
+header h1 {
+  margin: 0;
+  color: var(--light-gold);
+  font-size: clamp(25px, 5vw, 38px);
+  text-shadow: 0 3px 10px #000;
+}
 
-    nav a:hover { color: white; }
+header p {
+  color: #f4d8a0;
+  margin-bottom: 0;
+}
 
-    main {
-      max-width: 950px;
-      margin: 35px auto;
-      padding: 15px;
-    }
+nav {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 13px;
+  background: rgba(24, 10, 17, 0.97);
+  border-bottom: 1px solid var(--gold);
+  backdrop-filter: blur(10px);
+}
 
-    .welcome {
-      background: linear-gradient(135deg, #351321, #64152c);
-      border: 1px solid #c59a4a;
-      border-radius: 14px;
-      padding: 30px 20px;
-      text-align: center;
-      margin-bottom: 25px;
-    }
+nav a {
+  color: var(--light-gold);
+  text-decoration: none;
+  padding: 9px 13px;
+  border-radius: 7px;
+  font-weight: bold;
+  font-size: 14px;
+}
 
-    .welcome h2 { color: #ffe0a0; }
+nav a:hover {
+  background: var(--crimson);
+  color: white;
+}
 
-    .panel {
-      background: #24141d;
-      border: 1px solid #65402e;
-      border-radius: 12px;
-      padding: 25px;
-      margin: 22px 0;
-      box-shadow: 0 5px 18px rgba(0,0,0,0.25);
-    }
+main {
+  max-width: 1150px;
+  margin: 30px auto;
+  padding: 15px;
+}
 
-    .panel h2 {
-      color: #f2c66f;
-      border-bottom: 1px solid #65402e;
-      padding-bottom: 12px;
-      margin-top: 0;
-    }
+.welcome {
+  background: linear-gradient(
+    135deg,
+    rgba(53, 19, 33, 0.96),
+    rgba(100, 21, 44, 0.96)
+  );
+  border: 1px solid var(--gold);
+  border-radius: 16px;
+  padding: 35px 22px;
+  text-align: center;
+  margin-bottom: 25px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+}
 
-    .admin-email {
-      color: #ffd98a;
-      overflow-wrap: anywhere;
-    }
+.welcome h2 {
+  color: var(--light-gold);
+  font-size: 28px;
+  margin-top: 0;
+}
 
-    input, textarea {
-      display: block;
-      width: 100%;
-      padding: 14px;
-      margin: 15px 0;
-      background: #160d12;
-      border: 1px solid #81502e;
-      border-radius: 7px;
-      color: white;
-      font-family: Arial, sans-serif;
-      font-size: 15px;
-    }
+.welcome p {
+  line-height: 1.7;
+  color: #f1dce2;
+}
 
-    textarea {
-      min-height: 150px;
-      resize: vertical;
-    }
+.admin-email {
+  color: var(--light-gold);
+  overflow-wrap: anywhere;
+  font-weight: bold;
+}
 
-    input:focus, textarea:focus {
-      outline: 2px solid #d6ad57;
-    }
+.overview-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 15px;
+  margin-bottom: 25px;
+}
 
-    button {
-      background: #a51c3d;
-      color: white;
-      border: 1px solid #d6ad57;
-      padding: 13px 22px;
-      border-radius: 7px;
-      font-size: 15px;
-      cursor: pointer;
-      margin: 5px 3px;
-    }
+.overview-card {
+  background: var(--panel);
+  border: 1px solid var(--gold);
+  border-radius: 12px;
+  padding: 22px;
+  text-align: center;
+  box-shadow: 0 5px 18px rgba(0,0,0,0.3);
+}
 
-    button:hover { background: #c02b4e; }
+.overview-card .symbol {
+  font-size: 28px;
+}
 
-    button:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-    }
+.overview-card h3 {
+  color: var(--light-gold);
+  margin: 10px 0 5px;
+}
 
-    .announcement-item,
-    .member-account-item {
-      background: #351b28;
-      border: 1px solid #81502e;
-      border-radius: 9px;
-      padding: 18px;
-      margin: 15px 0;
-      overflow-wrap: anywhere;
-    }
+.overview-number {
+  color: white;
+  font-size: 28px;
+  font-weight: bold;
+}
 
-    .announcement-item h3,
-    .member-account-item h3 {
-      color: #ffdc91;
-      margin-top: 0;
-    }
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 25px;
+  margin: 22px 0;
+  box-shadow: 0 7px 22px rgba(0,0,0,0.3);
+  scroll-margin-top: 90px;
+}
 
-    .announcement-message {
-      white-space: pre-wrap;
-      line-height: 1.6;
-    }
+.panel h2 {
+  color: var(--gold);
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 12px;
+  margin-top: 0;
+}
 
-    .member-account-item p {
-      line-height: 1.6;
-      margin: 6px 0;
-    }
+.panel p {
+  line-height: 1.6;
+}
 
-    .delete-button { background: #541020; }
+input, textarea {
+  display: block;
+  width: 100%;
+  padding: 14px;
+  margin: 15px 0;
+  background: #160d12;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: white;
+  font-family: Arial, sans-serif;
+  font-size: 15px;
+}
 
-    #announcement-status,
-    #member-account-status {
-      color: #f2c66f;
-      line-height: 1.6;
-      overflow-wrap: anywhere;
-    }
+textarea {
+  min-height: 150px;
+  resize: vertical;
+}
 
-    #announcement-empty,
-    #member-account-empty {
-      color: #f2c66f;
-    }
+input:focus, textarea:focus {
+  outline: 2px solid var(--gold);
+}
 
-    .kingdom-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-      gap: 15px;
-    }
+button {
+  background: var(--crimson);
+  color: white;
+  border: 1px solid var(--gold);
+  padding: 12px 19px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+  margin: 5px 3px;
+}
 
-    .kingdom-card {
-      background: #351b28;
-      border: 1px solid #81502e;
-      border-radius: 9px;
-      padding: 18px;
-      text-align: center;
-    }
+button:hover {
+  background: #c02b4e;
+}
 
-    .kingdom-card h3 { color: #ffdc91; }
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
 
-    .kingdom-card a {
-      color: #ffd98a;
-      text-decoration: none;
-    }
+.announcement-item,
+.member-account-item {
+  background: var(--panel-light);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 18px;
+  margin: 15px 0;
+  overflow-wrap: anywhere;
+}
 
-    .kingdom-card a:hover { color: white; }
+.announcement-item h3,
+.member-account-item h3 {
+  color: var(--light-gold);
+  margin-top: 0;
+}
 
-    .signout {
-      display: block;
-      margin: 30px auto;
-    }
+.announcement-message {
+  white-space: pre-wrap;
+  line-height: 1.6;
+}
 
-    #access-message {
-      text-align: center;
-      padding: 30px 15px;
-      color: #f2c66f;
-    }
+.member-account-item p {
+  line-height: 1.6;
+  margin: 6px 0;
+}
 
-    footer {
-      background: #211019;
-      border-top: 2px solid #d6ad57;
-      text-align: center;
-      padding: 25px 15px;
-      color: #d8bdc6;
-      margin-top: 45px;
-    }
+.delete-button {
+  background: #541020;
+}
 
-    footer strong { color: #f2c66f; }
-  </style>
+#announcement-status,
+#member-account-status {
+  color: var(--light-gold);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+#announcement-empty,
+#member-account-empty {
+  color: var(--light-gold);
+}
+
+.kingdom-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 15px;
+}
+
+.kingdom-card {
+  background: var(--panel-light);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 20px;
+  text-align: center;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.kingdom-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--gold);
+}
+
+.kingdom-card h3 {
+  color: var(--light-gold);
+}
+
+.kingdom-card a {
+  color: var(--light-gold);
+  text-decoration: none;
+  font-weight: bold;
+}
+
+.kingdom-card a:hover {
+  color: white;
+}
+
+.signout {
+  display: block;
+  margin: 30px auto;
+  padding: 14px 30px;
+}
+
+#access-message {
+  text-align: center;
+  padding: 30px 15px;
+  color: var(--light-gold);
+  line-height: 1.6;
+}
+
+footer {
+  background: rgba(24, 10, 17, 0.97);
+  border-top: 2px solid var(--gold);
+  text-align: center;
+  padding: 25px 15px;
+  color: #d8bdc6;
+  margin-top: 45px;
+}
+
+footer strong {
+  color: var(--gold);
+}
+
+@media (max-width: 600px) {
+  body {
+    background-attachment: scroll;
+  }
+
+  header {
+    padding: 28px 12px;
+  }
+
+  nav {
+    position: static;
+  }
+
+  nav a {
+    font-size: 13px;
+    padding: 8px;
+  }
+
+  main {
+    padding: 10px;
+    margin: 18px auto;
+  }
+
+  .panel {
+    padding: 18px;
+  }
+
+  .welcome {
+    padding: 25px 16px;
+  }
+
+  .welcome h2 {
+    font-size: 23px;
+  }
+}
+</style>
 </head>
 
 <body>
 
 <header>
   <h1>👑 Royal Crimson SMP</h1>
-  <p>Official Administration Portal</p>
+  <p>Official Royal Administration Center</p>
 </header>
 
 <nav>
   <a href="index.html">Home</a>
+  <a href="#overview">Overview</a>
+  <a href="#members">Members</a>
+  <a href="#publish">Publish</a>
+  <a href="#announcements">Announcements</a>
+  <a href="#kingdoms">Kingdoms</a>
   <a href="member-dashboard.html">Member Dashboard</a>
-  <a href="reigm-empire.html">Reigm</a>
-  <a href="zephyrial-empire.html">Zephyrial</a>
-  <a href="endoria.html">Endoria</a>
-  <a href="security-team.html">Security Team</a>
 </nav>
 
 <main id="admin-content" style="display:none;">
 
   <section class="welcome">
-    <h2>Royal Administration Hall</h2>
+    <h2>🏰 Royal Administration Hall</h2>
     <p>
-      Welcome to the official administration portal.
-      Manage announcements and access the kingdom pages
-      from one central location.
+      Welcome to the official Royal Crimson SMP Administration Center.
+      Manage member profiles, publish official announcements,
+      and access the kingdom pages from one central location.
     </p>
+  </section>
+
+  <section id="overview" class="overview-grid">
+
+    <article class="overview-card">
+      <div class="symbol">👥</div>
+      <h3>Member Profiles</h3>
+      <div class="overview-number" id="member-total">—</div>
+      <p>Registered profiles</p>
+    </article>
+
+    <article class="overview-card">
+      <div class="symbol">📢</div>
+      <h3>Announcements</h3>
+      <div class="overview-number" id="announcement-total">—</div>
+      <p>Published announcements</p>
+    </article>
+
+    <article class="overview-card">
+      <div class="symbol">🏰</div>
+      <h3>Kingdom Groups</h3>
+      <div class="overview-number">4</div>
+      <p>Official group pages</p>
+    </article>
+
   </section>
 
   <section class="panel">
@@ -246,12 +421,10 @@
     <p>Your administrator permissions have been verified.</p>
   </section>
 
-  <!-- MEMBER ACCOUNTS -->
-  <section class="panel">
+  <section class="panel" id="members">
     <h2>👥 Member Accounts</h2>
     <p>
-      View the member accounts that have saved profiles
-      in the Royal Crimson SMP database.
+      View the member profiles saved in the Royal Crimson SMP database.
     </p>
 
     <input
@@ -270,9 +443,11 @@
     </div>
   </section>
 
-  <section class="panel">
+  <section class="panel" id="publish">
     <h2>📢 Publish Official Announcement</h2>
-    <p>Publish an announcement that will appear in the member dashboard.</p>
+    <p>
+      Publish an announcement that will appear in the member dashboard.
+    </p>
 
     <input
       type="text"
@@ -294,7 +469,7 @@
     <p id="announcement-status" role="status" aria-live="polite"></p>
   </section>
 
-  <section class="panel">
+  <section class="panel" id="announcements">
     <h2>📋 Announcement Management</h2>
     <p>View, search, edit, and delete official announcements.</p>
 
@@ -310,30 +485,30 @@
     </div>
   </section>
 
-  <section class="panel">
+  <section class="panel" id="kingdoms">
     <h2>🏰 Kingdom Administration</h2>
-    <p>Quick access to the official kingdom pages.</p>
+    <p>Quick access to the official kingdom and group pages.</p>
 
     <div class="kingdom-grid">
 
       <article class="kingdom-card">
         <h3>Reigm Empire</h3>
-        <a href="reigm-empire.html">Open Kingdom Page</a>
+        <a href="reigm-empire.html">Open Kingdom Page →</a>
       </article>
 
       <article class="kingdom-card">
         <h3>Zephyrial Empire</h3>
-        <a href="zephyrial-empire.html">Open Kingdom Page</a>
+        <a href="zephyrial-empire.html">Open Kingdom Page →</a>
       </article>
 
       <article class="kingdom-card">
         <h3>Endoria</h3>
-        <a href="endoria.html">Open Kingdom Page</a>
+        <a href="endoria.html">Open Kingdom Page →</a>
       </article>
 
       <article class="kingdom-card">
         <h3>Royal SMP Security Team</h3>
-        <a href="security-team.html">Open Group Page</a>
+        <a href="security-team.html">Open Group Page →</a>
       </article>
 
     </div>
@@ -342,8 +517,11 @@
   <section class="panel">
     <h2>🛡️ Administration Responsibilities</h2>
     <p>
-      Keep official information accurate, publish important
-      announcements, and help maintain the Royal Crimson SMP community.
+      Keep official information accurate, publish important announcements,
+      and help maintain the Royal Crimson SMP community.
+    </p>
+    <p>
+      Only authorized administrators should use the tools in this portal.
     </p>
   </section>
 
@@ -369,7 +547,7 @@
 // VERIFY ADMINISTRATOR ACCESS
 auth.onAuthStateChanged(async function(user) {
   if (!user) {
-    window.location.href = "member-login.html";
+    window.location.href = "admin-login.html";
     return;
   }
 
@@ -397,7 +575,7 @@ auth.onAuthStateChanged(async function(user) {
 });
 
 
-// LOAD MEMBER ACCOUNTS
+// MEMBER ACCOUNT DATA
 let memberAccountsData = [];
 
 async function loadMemberAccounts() {
@@ -427,15 +605,19 @@ async function loadMemberAccounts() {
     status.textContent =
       "Registered member profiles found: " + memberAccountsData.length;
 
+    document.getElementById("member-total").textContent =
+      memberAccountsData.length;
+
     displayMemberAccounts();
 
   } catch (error) {
     console.error("Member account loading error:", error);
 
     list.innerHTML =
-      "<p>Unable to load member accounts. Check your administrator permissions and Firestore rules.</p>";
+      "<p>Unable to load member accounts. Check administrator permissions and Firestore rules.</p>";
 
     status.textContent = "Member account loading failed.";
+    document.getElementById("member-total").textContent = "—";
   }
 }
 
@@ -453,7 +635,8 @@ function displayMemberAccounts() {
   });
 
   if (filteredAccounts.length === 0) {
-    list.innerHTML = "<p id='member-account-empty'>No member accounts match your search.</p>";
+    list.innerHTML =
+      "<p id='member-account-empty'>No member accounts match your search.</p>";
     return;
   }
 
@@ -476,7 +659,6 @@ function displayMemberAccounts() {
 
     item.appendChild(heading);
     item.appendChild(date);
-
     list.appendChild(item);
   });
 }
@@ -498,6 +680,9 @@ async function loadAnnouncements() {
       .get();
 
     list.innerHTML = "";
+
+    document.getElementById("announcement-total").textContent =
+      snapshot.size;
 
     if (snapshot.empty) {
       list.innerHTML = "<p>No announcements have been published yet.</p>";
@@ -600,6 +785,9 @@ async function loadAnnouncements() {
 
   } catch (error) {
     console.error(error);
+
+    document.getElementById("announcement-total").textContent = "—";
+
     list.innerHTML =
       "<p>Unable to load announcements. Please refresh the page.</p>";
   }
@@ -708,7 +896,7 @@ document.getElementById("logout-button")
   .addEventListener("click", function() {
 
     auth.signOut().then(function() {
-      window.location.href = "member-login.html";
+      window.location.href = "admin-login.html";
 
     }).catch(function(error) {
       console.error(error);
