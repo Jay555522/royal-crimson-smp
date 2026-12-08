@@ -138,6 +138,18 @@ h2 {
   font-weight: bold;
 }
 
+.admin-label {
+  display: inline-block;
+  color: #241019;
+  background: var(--gold);
+  border-radius: 4px;
+  padding: 2px 7px;
+  margin-left: 7px;
+  font-size: 11px;
+  font-weight: bold;
+  letter-spacing: .5px;
+}
+
 .message-time {
   color: var(--muted);
   font-size: 12px;
@@ -159,6 +171,11 @@ h2 {
 }
 
 .delete-button:hover { background: #a51c3d; }
+
+.delete-button:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+}
 
 form {
   display: flex;
@@ -183,9 +200,7 @@ textarea:focus {
   outline: 2px solid var(--light-gold);
 }
 
-button {
-  font-family: Georgia, serif;
-}
+button { font-family: Georgia, serif; }
 
 .send-button, .signout {
   background: var(--crimson);
@@ -285,7 +300,8 @@ footer strong { color: #f2c66f; }
     </form>
 
     <p class="intro">
-      Messages can be deleted by their author or a verified administrator.
+      Members can delete their own messages.
+      Administrators can delete messages from any member.
     </p>
 
     <button class="signout" id="logout-button">
@@ -391,7 +407,23 @@ function displayMessages(snapshot) {
 
     const author = document.createElement("span");
     author.className = "message-author";
-    author.textContent = "Community Member";
+
+    if (data.authorUid === currentUser.uid) {
+      author.textContent = "You";
+    } else {
+      author.textContent = "Community Member";
+    }
+
+    if (data.authorUid === currentUser.uid && isAdmin) {
+      author.textContent = "You";
+    }
+
+    if (data.authorUid && data.authorUid === currentUser.uid && isAdmin) {
+      const badge = document.createElement("span");
+      badge.className = "admin-label";
+      badge.textContent = "ADMINISTRATOR";
+      author.appendChild(badge);
+    }
 
     const time = document.createElement("span");
     time.className = "message-time";
@@ -407,9 +439,11 @@ function displayMessages(snapshot) {
     message.appendChild(header);
     message.appendChild(text);
 
-    if (currentUser &&
-        (data.authorUid === currentUser.uid || isAdmin)) {
+    const canDelete =
+      currentUser &&
+      (data.authorUid === currentUser.uid || isAdmin);
 
+    if (canDelete) {
       const deleteButton = document.createElement("button");
       deleteButton.className = "delete-button";
       deleteButton.type = "button";
@@ -417,7 +451,9 @@ function displayMessages(snapshot) {
 
       deleteButton.addEventListener("click", async function() {
         const confirmed = confirm(
-          "Are you sure you want to delete this message?"
+          isAdmin && data.authorUid !== currentUser.uid
+            ? "Administrator: delete this member's message?"
+            : "Are you sure you want to delete this message?"
         );
 
         if (!confirmed) return;
@@ -430,7 +466,7 @@ function displayMessages(snapshot) {
             .delete();
         } catch (error) {
           console.error("Message deletion error:", error);
-          alert("Unable to delete this message.");
+          alert("Unable to delete this message. Check your permissions.");
           deleteButton.disabled = false;
         }
       });
@@ -449,7 +485,9 @@ function listenForMessages() {
     unsubscribeMessages();
   }
 
-  chatStatus.textContent = "Connected to Royal Community Chat.";
+  chatStatus.textContent = isAdmin
+    ? "Connected — Administrator access active."
+    : "Connected to Royal Community Chat.";
 
   unsubscribeMessages = db.collection("groupChatMessages")
     .orderBy("createdAt", "desc")
@@ -491,7 +529,9 @@ messageForm.addEventListener("submit", async function(event) {
     });
 
     messageInput.value = "";
-    chatStatus.textContent = "Message sent successfully.";
+    chatStatus.textContent = isAdmin
+      ? "Administrator message sent successfully."
+      : "Message sent successfully.";
 
   } catch (error) {
     console.error("Message sending error:", error);
