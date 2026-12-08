@@ -297,6 +297,33 @@ button:disabled {
   color: white;
 }
 
+.chat-card {
+  border-color: var(--gold);
+  background: linear-gradient(
+    135deg,
+    rgba(90, 20, 42, 0.98),
+    rgba(40, 16, 29, 0.98)
+  );
+}
+
+.chat-card .chat-symbol {
+  font-size: 38px;
+}
+
+.chat-card a {
+  display: inline-block;
+  background: var(--crimson);
+  border: 1px solid var(--gold);
+  border-radius: 8px;
+  padding: 11px 16px;
+  margin-top: 8px;
+}
+
+.chat-card a:hover {
+  background: #c02b4e;
+  color: white;
+}
+
 .signout {
   display: block;
   margin: 30px auto;
@@ -374,8 +401,10 @@ footer strong {
   <a href="#members">Members</a>
   <a href="#publish">Publish</a>
   <a href="#announcements">Announcements</a>
+  <a href="#community-chat">Group Chat</a>
   <a href="#kingdoms">Kingdoms</a>
   <a href="member-dashboard.html">Member Dashboard</a>
+  <a href="group-chat.html">💬 Open Chat</a>
 </nav>
 
 <main id="admin-content" style="display:none;">
@@ -385,7 +414,8 @@ footer strong {
     <p>
       Welcome to the official Royal Crimson SMP Administration Center.
       Manage member profiles, publish official announcements,
-      and access the kingdom pages from one central location.
+      moderate community conversations, and access the kingdom pages
+      from one central location.
     </p>
   </section>
 
@@ -482,6 +512,30 @@ footer strong {
 
     <div id="announcement-list">
       <p>Loading announcements...</p>
+    </div>
+  </section>
+
+  <!-- COMMUNITY CHAT ACCESS -->
+  <section class="panel" id="community-chat">
+    <h2>💬 Royal Community Chat</h2>
+    <p>
+      Access the live community conversation. Administrators can use
+      the chat's moderation controls to help maintain a welcoming
+      community.
+    </p>
+
+    <div class="kingdom-grid">
+
+      <article class="kingdom-card chat-card">
+        <div class="chat-symbol">💬</div>
+        <h3>Community Group Chat</h3>
+        <p>
+          Enter the live chat to communicate with members,
+          review conversations, and moderate messages.
+        </p>
+        <a href="group-chat.html">Open Group Chat →</a>
+      </article>
+
     </div>
   </section>
 
