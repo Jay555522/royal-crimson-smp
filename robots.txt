@@ -1,0 +1,5 @@
+
+User-agent: *
+Allow: /
+
+Sitemap: https://jay555522.github.io/royal-crimson-smp/sitemap.xml
