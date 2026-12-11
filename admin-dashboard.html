@@ -1088,6 +1088,17 @@ document.getElementById("save-homepage-content")
           .value.trim();
       });
 
+      // Keep the existing homepage button destinations if the fields are blank.
+      // This also prevents placeholder-only fields from blocking the first save.
+      if (!content.discoverLink) {
+        content.discoverLink = "#about";
+        document.getElementById(homepageContentFields.discoverLink).value = "#about";
+      }
+      if (!content.groupsLink) {
+        content.groupsLink = "#groups";
+        document.getElementById(homepageContentFields.groupsLink).value = "#groups";
+      }
+
       if (!isSafeHomepageLink(content.discoverLink) ||
           !isSafeHomepageLink(content.groupsLink)) {
         status.textContent = "Button links must use a web address, a page path, or an in-page #anchor.";
