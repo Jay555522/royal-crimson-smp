@@ -1019,11 +1019,29 @@ async function loadHomepageEditor() {
       .doc("homepage")
       .get();
 
+    const defaults = {
+      heroEyebrow: "OFFICIAL COMMUNITY WEBSITE · BEDROCK EDITION",
+      heroTitleTop: "THE ROYAL",
+      heroTitleBottom: "CRIMSON SMP",
+      heroSubtitle: "A Community of Kingdoms. A Legacy of Leadership.",
+      heroCopy: "Welcome to the official home of the Royal Crimson SMP — a world shaped by kingdoms, leadership, alliances, and history.",
+      discoverLink: "#about",
+      groupsLink: "#groups",
+      aboutEyebrow: "ABOUT THE COMMUNITY",
+      aboutHeading: "A world with its own story.",
+      aboutLead: "The Royal Crimson SMP is a community built around kingdoms, leadership, alliances, and history.",
+      aboutDescription: "Our world is home to different kingdoms and organizations, each with its own leadership, identity, and responsibilities. From royal governments to server-wide security, every group plays a role in shaping the world of the Royal Crimson SMP.",
+      joinEyebrow: "BECOME PART OF THE COMMUNITY",
+      joinHeading: "Interested in joining?",
+      joinDescription: "The Royal Crimson SMP is played on Minecraft Bedrock Edition. Players must contact the owner to request membership and wait for approval."
+    };
     const data = doc.exists ? doc.data() : {};
 
     Object.keys(homepageContentFields).forEach(function(field) {
       const input = document.getElementById(homepageContentFields[field]);
-      input.value = typeof data[field] === "string" ? data[field] : "";
+      input.value = typeof data[field] === "string"
+        ? data[field]
+        : defaults[field];
     });
 
     status.textContent = doc.exists
