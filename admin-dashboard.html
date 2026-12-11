@@ -401,6 +401,7 @@ footer strong {
   <a href="#members">Members</a>
   <a href="#publish">Publish</a>
   <a href="#website-management">Website Editor</a>
+  <a href="#reigm-management">Reigm Editor</a>
   <a href="#announcements">Announcements</a>
   <a href="#community-chat">Group Chat</a>
   <a href="#kingdoms">Kingdoms</a>
@@ -493,6 +494,24 @@ footer strong {
     <button id="load-homepage-content" type="button">Reload Saved Content</button>
     <button id="save-homepage-content" type="button">Save Homepage Changes</button>
     <p id="homepage-editor-status" role="status" aria-live="polite">Loading homepage content...</p>
+  </section>
+
+  
+  <section class="panel" id="reigm-management">
+    <h2>👑 Reigm Empire Management</h2>
+    <p>Edit the Reigm Empire profile below. All 13 information sections can be changed, including their headings and descriptions. Changes are saved to Firebase and appear on the public Reigm page after it is refreshed.</p>
+    <label for="reigm-title">Kingdom name</label>
+    <input id="reigm-title" type="text" maxlength="100">
+    <label for="reigm-motto">Motto / subtitle</label>
+    <input id="reigm-motto" type="text" maxlength="200">
+    <label for="reigm-hero-copy">Short description under the title</label>
+    <textarea id="reigm-hero-copy" maxlength="1200"></textarea>
+    <label for="reigm-flag-url">Official flag image URL</label>
+    <input id="reigm-flag-url" type="text" maxlength="1000" placeholder="https://... or reigm-empire-official-flag 2.jpeg">
+    <div id="reigm-section-fields"></div>
+    <button id="load-reigm-content" type="button">Reload Saved Reigm Content</button>
+    <button id="save-reigm-content" type="button">Save Reigm Empire Changes</button>
+    <p id="reigm-editor-status" role="status" aria-live="polite">Loading Reigm Empire content...</p>
   </section>
 
   <section class="panel" id="members">
@@ -1121,6 +1140,146 @@ document.getElementById("save-homepage-content")
       button.disabled = false;
     }
   });
+
+
+// REIGM EMPIRE CONTENT EDITOR
+const reigmDefaults = {
+  title: "Reigm Empire",
+  motto: "An Empire of Peace and Justice",
+  heroCopy: "The oldest kingdom in the Royal Crimson SMP.",
+  flagUrl: "reigm-empire-official-flag 2.jpeg",
+  sections: [
+    {heading:"Identity",description:"An Empire of Peace and Justice."},
+    {heading:"History",description:"Founded September 3, 1966. Reigm Empire is the oldest kingdom in the Royal Crimson SMP."},
+    {heading:"Leadership",description:"Current ruler: King Legoman1927. Former ruler King Eric passed away during the Great War. Queen Lizabeth passed away after Eric."},
+    {heading:"Military",description:"The Royal Army. Its commander is James, who also serves as Second-in-Command, Royal Advisor, and the King’s personal protector."},
+    {heading:"Royal family",description:"Princess Jaymee is the King’s sister and lives at the castle without a governing role. James’s sister Lizzie lives elsewhere in the server, keeps in touch, and sometimes visits."},
+    {heading:"Territory",description:"Sir Alex is in charge of the Royal Territory. When he attends Royal Council, he selects the strongest available Royal Army soldier as Acting Commander. The King must be informed and may reject the selection."},
+    {heading:"Great War",description:"Reigm allied with Zephyrial against Endoria. Reigm and Zephyrial were forced to retreat; there was no winner."},
+    {heading:"Official flag",description:"The official flag is the crimson-red banner with a dark emblem. Founding Day is celebrated September 3."},
+    {heading:"Royal Council and voting",description:"Voting is open to eligible soldiers and civilians, with no age limit. The King does not cast a vote in this process. Candidates debate before another vote is held. In some votes, flyers are posted and, after two days, Royal Knights collect votes from houses. The King has a final hearing before the vote."},
+    {heading:"Royal Army training and recruitment",description:"The Royal Army is for members aged 18 and older. The King personally selects recruits from the academy. Basic training takes place through the school, followed by a pledge for each new soldier. During the ceremony, the King taps the new soldier’s shoulders with the same sword the soldier receives. Promotions are based on performance and positive feedback."},
+    {heading:"Royal Army facilities",description:"The Army has a training arena reserved for its members. It is used for training, knight practice, private competitions, and events. The Royal Army Headquarters and James’s command office are separate locations."},
+    {heading:"Royal Territory command procedure",description:"When Sir Alex attends Royal Council, he chooses the strongest available Royal Army soldier to serve as Acting Commander of the Royal Territory. The King must be informed and may reject the choice. If the King rejects the selected soldier, Sir Alex must remain in the Royal Territory. Sir Alex may choose the same soldier again in the future, but makes a fresh selection based on who is strongest each time rather than relying on a permanent substitute. The Acting Commander controls the territory while Sir Alex is away."},
+    {heading:"Royal family and Great War history",description:"James’s father served as Commander under King Eric and died during the Great War. James did not personally know King Eric. James’s sister Lizzie survived the war and encouraged James to follow their father’s footsteps into command. Queen Lizabeth, King Eric’s wife and the mother of King Legoman1927, passed away after Eric."}
+  ]
+};
+
+function buildReigmSectionFields() {
+  const container = document.getElementById("reigm-section-fields");
+  container.innerHTML = "<h3>All 13 kingdom information sections</h3>";
+  reigmDefaults.sections.forEach(function(section, index) {
+    const wrapper = document.createElement("div");
+    wrapper.className = "announcement-item";
+    const headingLabel = document.createElement("label");
+    headingLabel.textContent = "Section " + (index + 1) + " heading";
+    headingLabel.htmlFor = "reigm-section-heading-" + index;
+    const heading = document.createElement("input");
+    heading.id = headingLabel.htmlFor;
+    heading.type = "text";
+    heading.maxLength = 160;
+    const descriptionLabel = document.createElement("label");
+    descriptionLabel.textContent = "Section " + (index + 1) + " description";
+    descriptionLabel.htmlFor = "reigm-section-description-" + index;
+    const description = document.createElement("textarea");
+    description.id = descriptionLabel.htmlFor;
+    description.maxLength = 3000;
+    description.style.minHeight = "110px";
+    wrapper.append(headingLabel, heading, descriptionLabel, description);
+    container.appendChild(wrapper);
+  });
+}
+
+function isSafeKingdomImage(value) {
+  const image = value.trim();
+  return /^(https?:\/\/[^\s]+|\/?[a-zA-Z0-9._~!// SIGN OUT'()*+,;=:@% -]+(?:\/[a-zA-Z0-9._~!// SIGN OUT'()*+,;=:@% -]*)*)$/.test(image)
+    && !/^\s*javascript:/i.test(image);
+}
+
+async function loadReigmEditor() {
+  const status = document.getElementById("reigm-editor-status");
+  status.textContent = "Loading saved Reigm Empire content...";
+  try {
+    await window.firebaseDbReady;
+    const snapshot = await firebase.firestore().collection("websiteContent").doc("reigm-empire").get();
+    const data = snapshot.exists ? snapshot.data() : {};
+    document.getElementById("reigm-title").value = data.title || reigmDefaults.title;
+    document.getElementById("reigm-motto").value = data.motto || reigmDefaults.motto;
+    document.getElementById("reigm-hero-copy").value = data.heroCopy || reigmDefaults.heroCopy;
+    document.getElementById("reigm-flag-url").value = data.flagUrl || reigmDefaults.flagUrl;
+    const sections = Array.isArray(data.sections) ? data.sections : reigmDefaults.sections;
+    reigmDefaults.sections.forEach(function(fallback, index) {
+      const current = sections[index] || fallback;
+      document.getElementById("reigm-section-heading-" + index).value = current.heading || "";
+      document.getElementById("reigm-section-description-" + index).value = current.description || "";
+    });
+    status.textContent = snapshot.exists
+      ? "Saved Reigm Empire content loaded."
+      : "Current Reigm Empire wording loaded. You can edit any field and save when ready.";
+  } catch (error) {
+    console.error("Reigm content load error:", error);
+    status.textContent = "Unable to load Reigm content. Check the Firebase connection and rules.";
+  }
+}
+
+document.getElementById("load-reigm-content").addEventListener("click", loadReigmEditor);
+
+document.getElementById("save-reigm-content").addEventListener("click", async function() {
+  const status = document.getElementById("reigm-editor-status");
+  const button = document.getElementById("save-reigm-content");
+  const user = auth.currentUser;
+  if (!user) {
+    status.textContent = "Please sign in again before saving.";
+    return;
+  }
+  button.disabled = true;
+  status.textContent = "Checking administrator permissions...";
+  try {
+    const token = await user.getIdTokenResult();
+    if (token.claims.admin !== true || !user.emailVerified) {
+      status.textContent = "Verified administrator access is required.";
+      return;
+    }
+    const flagUrl = document.getElementById("reigm-flag-url").value.trim();
+    if (!isSafeKingdomImage(flagUrl)) {
+      status.textContent = "Please use a valid https image URL or a relative image path for the flag.";
+      return;
+    }
+    const sections = reigmDefaults.sections.map(function(section, index) {
+      return {
+        heading: document.getElementById("reigm-section-heading-" + index).value.trim(),
+        description: document.getElementById("reigm-section-description-" + index).value.trim()
+      };
+    });
+    if (sections.some(section => !section.heading || !section.description)) {
+      status.textContent = "Please complete every section heading and description before saving.";
+      return;
+    }
+    const content = {
+      title: document.getElementById("reigm-title").value.trim(),
+      motto: document.getElementById("reigm-motto").value.trim(),
+      heroCopy: document.getElementById("reigm-hero-copy").value.trim(),
+      flagUrl: flagUrl,
+      sections: sections,
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+    };
+    if (!content.title || !content.motto || !content.heroCopy) {
+      status.textContent = "Please complete the kingdom name, motto, and short description.";
+      return;
+    }
+    await window.firebaseDbReady;
+    await firebase.firestore().collection("websiteContent").doc("reigm-empire").set(content, {merge:true});
+    status.textContent = "Reigm Empire changes saved! Refresh the public Reigm page to see them.";
+  } catch (error) {
+    console.error("Reigm content save error:", error);
+    status.textContent = "Unable to save Reigm changes. Please check your connection and try again.";
+  } finally {
+    button.disabled = false;
+  }
+});
+
+buildReigmSectionFields();
+
 
 // SIGN OUT
 document.getElementById("logout-button")
