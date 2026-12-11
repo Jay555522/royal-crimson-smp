@@ -400,6 +400,7 @@ footer strong {
   <a href="#overview">Overview</a>
   <a href="#members">Members</a>
   <a href="#publish">Publish</a>
+  <a href="#website-management">Website Editor</a>
   <a href="#announcements">Announcements</a>
   <a href="#community-chat">Group Chat</a>
   <a href="#kingdoms">Kingdoms</a>
@@ -449,6 +450,49 @@ footer strong {
     <p>Welcome, Administrator!</p>
     <p class="admin-email" id="admin-email">Checking account...</p>
     <p>Your administrator permissions have been verified.</p>
+  </section>
+
+  <section class="panel" id="website-management">
+    <h2>📝 Homepage Management</h2>
+    <p>Edit the homepage welcome, About, and Joining sections. Changes are saved to Firebase and shown to website visitors.</p>
+
+    <h3>Welcome section</h3>
+    <label for="home-hero-eyebrow">Small heading</label>
+    <input id="home-hero-eyebrow" type="text" maxlength="120">
+    <label for="home-hero-title-top">Main title — first line</label>
+    <input id="home-hero-title-top" type="text" maxlength="80">
+    <label for="home-hero-title-bottom">Main title — second line</label>
+    <input id="home-hero-title-bottom" type="text" maxlength="80">
+    <label for="home-hero-subtitle">Subtitle</label>
+    <input id="home-hero-subtitle" type="text" maxlength="180">
+    <label for="home-hero-copy">Welcome description</label>
+    <textarea id="home-hero-copy" maxlength="1200"></textarea>
+    <label for="home-discover-link">“Discover the SMP” button link</label>
+    <input id="home-discover-link" type="text" maxlength="300" placeholder="#about">
+    <label for="home-groups-link">“Explore the Groups” button link</label>
+    <input id="home-groups-link" type="text" maxlength="300" placeholder="#groups">
+
+    <h3>About section</h3>
+    <label for="home-about-eyebrow">Small heading</label>
+    <input id="home-about-eyebrow" type="text" maxlength="120">
+    <label for="home-about-heading">Main heading</label>
+    <input id="home-about-heading" type="text" maxlength="180">
+    <label for="home-about-lead">First paragraph</label>
+    <textarea id="home-about-lead" maxlength="1200"></textarea>
+    <label for="home-about-description">Second paragraph</label>
+    <textarea id="home-about-description" maxlength="1600"></textarea>
+
+    <h3>Joining section</h3>
+    <label for="home-join-eyebrow">Small heading</label>
+    <input id="home-join-eyebrow" type="text" maxlength="120">
+    <label for="home-join-heading">Main heading</label>
+    <input id="home-join-heading" type="text" maxlength="180">
+    <label for="home-join-description">Description</label>
+    <textarea id="home-join-description" maxlength="1600"></textarea>
+
+    <button id="load-homepage-content" type="button">Reload Saved Content</button>
+    <button id="save-homepage-content" type="button">Save Homepage Changes</button>
+    <p id="homepage-editor-status" role="status" aria-live="polite">Loading homepage content...</p>
   </section>
 
   <section class="panel" id="members">
@@ -615,6 +659,7 @@ auth.onAuthStateChanged(async function(user) {
 
       loadAnnouncements();
       loadMemberAccounts();
+      loadHomepageEditor();
 
     } else {
       document.getElementById("access-message").textContent =
@@ -944,6 +989,107 @@ document.getElementById("publish-announcement")
     }
   });
 
+
+// HOMEPAGE CONTENT EDITOR
+const homepageContentFields = {
+  heroEyebrow: "home-hero-eyebrow",
+  heroTitleTop: "home-hero-title-top",
+  heroTitleBottom: "home-hero-title-bottom",
+  heroSubtitle: "home-hero-subtitle",
+  heroCopy: "home-hero-copy",
+  discoverLink: "home-discover-link",
+  groupsLink: "home-groups-link",
+  aboutEyebrow: "home-about-eyebrow",
+  aboutHeading: "home-about-heading",
+  aboutLead: "home-about-lead",
+  aboutDescription: "home-about-description",
+  joinEyebrow: "home-join-eyebrow",
+  joinHeading: "home-join-heading",
+  joinDescription: "home-join-description"
+};
+
+async function loadHomepageEditor() {
+  const status = document.getElementById("homepage-editor-status");
+  status.textContent = "Loading saved homepage content...";
+
+  try {
+    await window.firebaseDbReady;
+    const doc = await firebase.firestore()
+      .collection("websiteContent")
+      .doc("homepage")
+      .get();
+
+    const data = doc.exists ? doc.data() : {};
+
+    Object.keys(homepageContentFields).forEach(function(field) {
+      const input = document.getElementById(homepageContentFields[field]);
+      input.value = typeof data[field] === "string" ? data[field] : "";
+    });
+
+    status.textContent = doc.exists
+      ? "Saved homepage content loaded. Fields without saved values will keep the current website wording until you save."
+      : "No custom homepage content has been saved yet. Enter the wording you want to use, then save.";
+  } catch (error) {
+    console.error("Homepage content load error:", error);
+    status.textContent = "Unable to load homepage content. Check your Firebase connection and rules.";
+  }
+}
+
+function isSafeHomepageLink(value) {
+  const link = value.trim();
+  return /^(https?:\/\/|\/|#|[a-zA-Z0-9._-]+\.html(?:#.*)?)$/.test(link);
+}
+
+document.getElementById("load-homepage-content")
+  .addEventListener("click", loadHomepageEditor);
+
+document.getElementById("save-homepage-content")
+  .addEventListener("click", async function() {
+    const status = document.getElementById("homepage-editor-status");
+    const button = document.getElementById("save-homepage-content");
+    const user = auth.currentUser;
+
+    if (!user) {
+      status.textContent = "Please sign in again before saving.";
+      return;
+    }
+
+    button.disabled = true;
+    status.textContent = "Checking administrator permissions...";
+
+    try {
+      const token = await user.getIdTokenResult(true);
+      if (token.claims.admin !== true || !user.emailVerified) {
+        status.textContent = "Verified administrator access is required.";
+        return;
+      }
+
+      const content = {};
+      Object.keys(homepageContentFields).forEach(function(field) {
+        content[field] = document.getElementById(homepageContentFields[field])
+          .value.trim();
+      });
+
+      if (!isSafeHomepageLink(content.discoverLink) ||
+          !isSafeHomepageLink(content.groupsLink)) {
+        status.textContent = "Button links must use a web address, a page path, or an in-page #anchor.";
+        return;
+      }
+
+      await window.firebaseDbReady;
+      await firebase.firestore()
+        .collection("websiteContent")
+        .doc("homepage")
+        .set(content, { merge: true });
+
+      status.textContent = "Homepage changes saved! The public homepage will display them when refreshed.";
+    } catch (error) {
+      console.error("Homepage content save error:", error);
+      status.textContent = "Unable to save homepage changes. Please check your connection and try again.";
+    } finally {
+      button.disabled = false;
+    }
+  });
 
 // SIGN OUT
 document.getElementById("logout-button")
