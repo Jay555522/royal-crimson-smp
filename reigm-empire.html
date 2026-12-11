@@ -32,4 +32,37 @@
 </main>
 <footer class="footer"><a class="brand" href="index.html"><span class="brand-mark">RC</span><span>THE ROYAL CRIMSON SMP</span></a><p>A Community of Kingdoms. A Legacy of Leadership.</p><small>© <span id="year"></span> Royal Crimson SMP. Community website.</small></footer>
 <script src="script.js"></script>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase-auth.js"></script>
+<script>
+(async function loadPublicReigmContent() {
+  try {
+    await window.firebaseDbReady;
+    const snapshot = await firebase.firestore().collection("websiteContent").doc("reigm-empire").get();
+    if (!snapshot.exists) return;
+    const data = snapshot.data();
+    if (typeof data.title === "string") document.querySelector(".hero h1").textContent = data.title;
+    if (typeof data.motto === "string") document.querySelector(".hero-subtitle").textContent = data.motto;
+    if (typeof data.heroCopy === "string") document.querySelector(".hero-copy").textContent = data.heroCopy;
+    if (typeof data.flagUrl === "string" && /^(https?:\/\/[^\s]+|\/?[a-zA-Z0-9._~!</body>'()*+,;=:@% -]+(?:\/[a-zA-Z0-9._~!</body>'()*+,;=:@% -]*)*)$/.test(data.flagUrl)) {
+      document.querySelector(".flag-display img").src = data.flagUrl;
+    }
+    if (Array.isArray(data.sections)) {
+      const cards = document.querySelectorAll(".rules-grid .rule");
+      data.sections.slice(0, cards.length).forEach(function(section, index) {
+        if (!section || typeof section.heading !== "string" || typeof section.description !== "string") return;
+        const heading = cards[index].querySelector("h3");
+        const paragraph = cards[index].querySelector("p");
+        if (heading) heading.textContent = section.heading;
+        if (paragraph) paragraph.textContent = section.description;
+      });
+    }
+  } catch (error) {
+    console.error("Public Reigm content load error:", error);
+  }
+})();
+</script>
+
 </body></html>
