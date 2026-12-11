@@ -650,7 +650,9 @@ auth.onAuthStateChanged(async function(user) {
   }
 
   try {
-    const token = await user.getIdTokenResult(true);
+    // Login already refreshed the administrator token before opening this page.
+    // Use the cached token here to avoid an unnecessary second forced refresh.
+    const token = await user.getIdTokenResult();
 
     if (token.claims.admin === true) {
       document.getElementById("admin-email").textContent = user.email;
