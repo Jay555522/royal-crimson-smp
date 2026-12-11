@@ -1055,7 +1055,7 @@ async function loadHomepageEditor() {
 
 function isSafeHomepageLink(value) {
   const link = value.trim();
-  return /^(https?:\/\/|\/|#|[a-zA-Z0-9._-]+\.html(?:#.*)?)$/.test(link);
+  return /^(https?:\\/\\/[^\\s]+|\\/(?:[^\\s]*)|#[a-zA-Z0-9_-]+|[a-zA-Z0-9._-]+\\.html(?:#[^\\s]*)?)$/.test(link);
 }
 
 document.getElementById("load-homepage-content")
