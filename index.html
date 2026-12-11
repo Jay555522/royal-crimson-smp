@@ -98,14 +98,14 @@
     <!-- HERO -->
     <section class="hero" id="home">
       <div class="hero-content">
-        <p class="eyebrow">OFFICIAL COMMUNITY WEBSITE · BEDROCK EDITION</p>
-        <h1>THE ROYAL<br><span>CRIMSON SMP</span></h1>
-        <p class="hero-subtitle">A Community of Kingdoms. A Legacy of Leadership.</p>
-        <p class="hero-copy">Welcome to the official home of the Royal Crimson SMP — a world shaped by kingdoms, leadership, alliances, and history.</p>
+        <p class="eyebrow" id="home-hero-eyebrow">OFFICIAL COMMUNITY WEBSITE · BEDROCK EDITION</p>
+        <h1><span id="home-hero-title-top">THE ROYAL</span><br><span id="home-hero-title-bottom">CRIMSON SMP</span></h1>
+        <p class="hero-subtitle" id="home-hero-subtitle">A Community of Kingdoms. A Legacy of Leadership.</p>
+        <p class="hero-copy" id="home-hero-copy">Welcome to the official home of the Royal Crimson SMP — a world shaped by kingdoms, leadership, alliances, and history.</p>
 
         <div class="hero-actions">
-          <a class="button button-primary" href="#about">Discover the SMP</a>
-          <a class="button button-outline" href="#groups">Explore the Groups</a>
+          <a class="button button-primary" id="home-discover-link" href="#about">Discover the SMP</a>
+          <a class="button button-outline" id="home-groups-link" href="#groups">Explore the Groups</a>
         </div>
       </div>
 
@@ -118,12 +118,12 @@
     <!-- ABOUT -->
     <section class="intro section" id="about">
       <div class="section-heading">
-        <p class="eyebrow">ABOUT THE COMMUNITY</p>
-        <h2>A world with its own story.</h2>
+        <p class="eyebrow" id="home-about-eyebrow">ABOUT THE COMMUNITY</p>
+        <h2 id="home-about-heading">A world with its own story.</h2>
       </div>
 
-      <p class="lead">The Royal Crimson SMP is a community built around kingdoms, leadership, alliances, and history.</p>
-      <p>Our world is home to different kingdoms and organizations, each with its own leadership, identity, and responsibilities. From royal governments to server-wide security, every group plays a role in shaping the world of the Royal Crimson SMP.</p>
+      <p class="lead" id="home-about-lead">The Royal Crimson SMP is a community built around kingdoms, leadership, alliances, and history.</p>
+      <p id="home-about-description">Our world is home to different kingdoms and organizations, each with its own leadership, identity, and responsibilities. From royal governments to server-wide security, every group plays a role in shaping the world of the Royal Crimson SMP.</p>
     </section>
 
     <!-- KINGDOMS AND ORGANIZATIONS -->
@@ -244,9 +244,9 @@
     <!-- JOIN -->
     <section class="join-section section" id="join">
       <div>
-        <p class="eyebrow">BECOME PART OF THE COMMUNITY</p>
-        <h2>Interested in joining?</h2>
-        <p>The Royal Crimson SMP is played on Minecraft Bedrock Edition. Players must contact the owner to request membership and wait for approval.</p>
+        <p class="eyebrow" id="home-join-eyebrow">BECOME PART OF THE COMMUNITY</p>
+        <h2 id="home-join-heading">Interested in joining?</h2>
+        <p id="home-join-description">The Royal Crimson SMP is played on Minecraft Bedrock Edition. Players must contact the owner to request membership and wait for approval.</p>
       </div>
       <div class="join-steps">
         <div><span>1</span><p>Contact the server owner through an official community channel.</p></div>
@@ -322,6 +322,61 @@
     <small>© <span id="year"></span> Royal Crimson SMP. Community website.</small>
   </footer>
 
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="firebase-auth.js"></script>
+  <script>
+    (async function loadPublicHomepageContent() {
+      const fields = [
+        "heroEyebrow", "heroTitleTop", "heroTitleBottom", "heroSubtitle",
+        "heroCopy", "aboutEyebrow", "aboutHeading", "aboutLead",
+        "aboutDescription", "joinEyebrow", "joinHeading", "joinDescription"
+      ];
+      const elementIds = {
+        heroEyebrow: "home-hero-eyebrow",
+        heroTitleTop: "home-hero-title-top",
+        heroTitleBottom: "home-hero-title-bottom",
+        heroSubtitle: "home-hero-subtitle",
+        heroCopy: "home-hero-copy",
+        aboutEyebrow: "home-about-eyebrow",
+        aboutHeading: "home-about-heading",
+        aboutLead: "home-about-lead",
+        aboutDescription: "home-about-description",
+        joinEyebrow: "home-join-eyebrow",
+        joinHeading: "home-join-heading",
+        joinDescription: "home-join-description"
+      };
+
+      function safeLink(value) {
+        const link = String(value || "").trim();
+        return /^(https?:\/\/|\/|#|[a-zA-Z0-9._-]+\.html(?:#.*)?)$/.test(link)
+          ? link : null;
+      }
+
+      try {
+        await window.firebaseDbReady;
+        const snapshot = await firebase.firestore()
+          .collection("websiteContent").doc("homepage").get();
+        if (!snapshot.exists) return;
+
+        const data = snapshot.data() || {};
+        fields.forEach(function(field) {
+          if (typeof data[field] === "string") {
+            const element = document.getElementById(elementIds[field]);
+            if (element) element.textContent = data[field];
+          }
+        });
+
+        const discoverLink = safeLink(data.discoverLink);
+        const groupsLink = safeLink(data.groupsLink);
+        if (discoverLink) document.getElementById("home-discover-link").href = discoverLink;
+        if (groupsLink) document.getElementById("home-groups-link").href = groupsLink;
+      } catch (error) {
+        console.warn("Using default homepage content; saved content could not be loaded.", error);
+      }
+    })();
+  </script>
   <script src="script.js"></script>
 
   <footer class="site-credit">
