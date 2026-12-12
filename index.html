@@ -226,6 +226,18 @@
       </div>
     </section>
 
+    <!-- LATEST NEWS -->
+    <section class="section" id="latest-news">
+      <div class="section-heading">
+        <p class="eyebrow">FROM THE ROYAL CRIMSON SMP</p>
+        <h2>Latest News &amp; Updates</h2>
+        <p>Official news, website updates, kingdom announcements, and upcoming events.</p>
+      </div>
+      <div id="homepage-news-list" class="news-grid">
+        <p>Loading the latest updates...</p>
+      </div>
+    </section>
+
     <!-- RULES -->
     <section class="rules-section section" id="rules">
       <div class="section-heading">
@@ -547,6 +559,52 @@
         if (cashAppLink && cashAppUrl) cashAppLink.href = cashAppUrl;
       } catch (error) {
         console.warn("Using default community links; saved social links could not be loaded.", error);
+      }
+    })();
+  </script>
+
+  <script>
+    (async function loadPublicWebsiteNews() {
+      const container = document.getElementById("homepage-news-list");
+      if (!container) return;
+      try {
+        await window.firebaseDbReady;
+        const snapshot = await firebase.firestore().collection("websiteContent").doc("news").get();
+        const data = snapshot.exists ? snapshot.data() : {};
+        const items = Array.isArray(data.items) ? data.items : [];
+        const validItems = items
+          .filter(item => item && typeof item.title === "string" && typeof item.message === "string")
+          .sort((a,b) => String(b.publishedAt || "").localeCompare(String(a.publishedAt || "")))
+          .slice(0,6);
+        container.textContent = "";
+        if (!validItems.length) {
+          const empty = document.createElement("p");
+          empty.textContent = "There are no public updates yet. Check back soon!";
+          container.appendChild(empty);
+          return;
+        }
+        validItems.forEach(function(item) {
+          const article = document.createElement("article");
+          article.className = "news-card";
+          const category = document.createElement("p");
+          category.className = "eyebrow";
+          category.textContent = typeof item.category === "string" ? item.category : "News";
+          const heading = document.createElement("h3");
+          heading.textContent = item.title;
+          const message = document.createElement("p");
+          message.textContent = item.message;
+          const date = document.createElement("small");
+          const parsed = new Date(item.publishedAt);
+          date.textContent = Number.isNaN(parsed.getTime()) ? "" : parsed.toLocaleDateString();
+          article.appendChild(category);
+          article.appendChild(heading);
+          article.appendChild(message);
+          article.appendChild(date);
+          container.appendChild(article);
+        });
+      } catch (error) {
+        console.warn("Public website news could not be loaded.", error);
+        container.textContent = "Latest updates are temporarily unavailable.";
       }
     })();
   </script>
