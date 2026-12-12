@@ -406,6 +406,7 @@ footer strong {
   <a href="#endoria-management">Endoria Editor</a>
   <a href="#security-team-management">Security Team Editor</a>
   <a href="#picture-management">Picture Manager</a>
+  <a href="#social-links-management">Social Links Editor</a>
   <a href="#announcements">Announcements</a>
   <a href="#community-chat">Group Chat</a>
   <a href="#kingdoms">Kingdoms</a>
@@ -687,6 +688,40 @@ footer strong {
     <p id="announcement-status" role="status" aria-live="polite"></p>
   </section>
 
+  <section class="panel" id="social-links-management">
+    <h2>🔗 Social Media & Support Links</h2>
+    <p>Update the official links shown on the public homepage. Enter complete HTTPS addresses.</p>
+
+    <h3>Social media</h3>
+    <label for="social-tiktok-url">TikTok URL</label>
+    <input id="social-tiktok-url" type="url" maxlength="1000" placeholder="https://www.tiktok.com/@...">
+    <label for="social-tiktok-label">TikTok display name</label>
+    <input id="social-tiktok-label" type="text" maxlength="100">
+
+    <label for="social-instagram-url">Instagram URL</label>
+    <input id="social-instagram-url" type="url" maxlength="1000" placeholder="https://www.instagram.com/...">
+    <label for="social-instagram-label">Instagram display name</label>
+    <input id="social-instagram-label" type="text" maxlength="100">
+
+    <label for="social-discord-url">Discord invite URL</label>
+    <input id="social-discord-url" type="url" maxlength="1000" placeholder="https://discord.gg/...">
+    <label for="social-discord-label">Discord display text</label>
+    <input id="social-discord-label" type="text" maxlength="100">
+
+    <label for="social-youtube-url">YouTube URL</label>
+    <input id="social-youtube-url" type="url" maxlength="1000" placeholder="https://www.youtube.com/@...">
+    <label for="social-youtube-label">YouTube display name</label>
+    <input id="social-youtube-label" type="text" maxlength="100">
+
+    <h3>Server support</h3>
+    <label for="social-cashapp-url">Cash App support URL</label>
+    <input id="social-cashapp-url" type="url" maxlength="1000" placeholder="https://cash.app/$...">
+
+    <button id="load-social-links" type="button">Reload Saved Links</button>
+    <button id="save-social-links" type="button">Save Social Links</button>
+    <p id="social-links-status" role="status" aria-live="polite">Loading saved links...</p>
+  </section>
+
   <section class="panel" id="picture-management">
     <h2>🖼️ Website Picture Manager</h2>
     <p>Update the pictures shown on the homepage and kingdom pages. Use a direct HTTPS image link or an image filename already stored in the website's Images folder. Changes are saved to Firebase; no image uploads or paid storage are required.</p>
@@ -842,6 +877,7 @@ auth.onAuthStateChanged(async function(user) {
       loadEndoriaEditor();
       loadSecurityEditor();
       loadPictureManager();
+      loadSocialLinksEditor();
 
     } else {
       document.getElementById("access-message").textContent =
@@ -2029,6 +2065,104 @@ document.getElementById("save-picture-content").addEventListener("click", async 
   } catch (error) {
     console.error("Picture manager save error:", error);
     status.textContent = "Unable to save picture changes. Check your connection and try again.";
+  } finally {
+    button.disabled = false;
+  }
+});
+
+
+// SOCIAL MEDIA AND SUPPORT LINKS EDITOR
+const socialLinkFields = {
+  tiktokUrl: "social-tiktok-url",
+  tiktokLabel: "social-tiktok-label",
+  instagramUrl: "social-instagram-url",
+  instagramLabel: "social-instagram-label",
+  discordUrl: "social-discord-url",
+  discordLabel: "social-discord-label",
+  youtubeUrl: "social-youtube-url",
+  youtubeLabel: "social-youtube-label",
+  cashAppUrl: "social-cashapp-url"
+};
+
+const socialLinkDefaults = {
+  tiktokUrl: "https://www.tiktok.com/@parroptx2634254",
+  tiktokLabel: "@parroptx2634254",
+  instagramUrl: "https://www.instagram.com/Parrotx250/",
+  instagramLabel: "@Parrotx250",
+  discordUrl: "https://discord.gg/jfqG7PgtCz",
+  discordLabel: "Join the community",
+  youtubeUrl: "https://www.youtube.com/@ReigmEmpire24",
+  youtubeLabel: "@ReigmEmpire24",
+  cashAppUrl: "https://cash.app/$JosephHaines90"
+};
+
+async function loadSocialLinksEditor() {
+  const status = document.getElementById("social-links-status");
+  status.textContent = "Loading saved social links...";
+  try {
+    await window.firebaseDbReady;
+    const doc = await firebase.firestore().collection("websiteContent").doc("social-links").get();
+    const data = doc.exists ? doc.data() : {};
+    Object.keys(socialLinkFields).forEach(function(field) {
+      const input = document.getElementById(socialLinkFields[field]);
+      input.value = typeof data[field] === "string" ? data[field] : socialLinkDefaults[field];
+    });
+    status.textContent = doc.exists
+      ? "Saved social links loaded."
+      : "No custom social links saved yet. The current public links are shown as defaults.";
+  } catch (error) {
+    console.error("Social links load error:", error);
+    status.textContent = "Unable to load saved social links. Check your Firebase connection and rules.";
+  }
+}
+
+function isSafeSocialUrl(value) {
+  try {
+    const parsed = new URL(String(value || "").trim());
+    return parsed.protocol === "https:" && !!parsed.hostname && !parsed.username && !parsed.password;
+  } catch (error) {
+    return false;
+  }
+}
+
+document.getElementById("load-social-links").addEventListener("click", loadSocialLinksEditor);
+document.getElementById("save-social-links").addEventListener("click", async function() {
+  const status = document.getElementById("social-links-status");
+  const button = document.getElementById("save-social-links");
+  const user = auth.currentUser;
+  if (!user) {
+    status.textContent = "Please sign in again before saving.";
+    return;
+  }
+  button.disabled = true;
+  status.textContent = "Checking administrator permissions...";
+  try {
+    const token = await user.getIdTokenResult(true);
+    if (token.claims.admin !== true || !user.emailVerified) {
+      status.textContent = "Verified administrator access is required.";
+      return;
+    }
+    const content = {};
+    Object.keys(socialLinkFields).forEach(function(field) {
+      content[field] = document.getElementById(socialLinkFields[field]).value.trim();
+    });
+    const urlFields = ["tiktokUrl", "instagramUrl", "discordUrl", "youtubeUrl", "cashAppUrl"];
+    if (urlFields.some(field => !isSafeSocialUrl(content[field]))) {
+      status.textContent = "Every link must be a complete HTTPS address.";
+      return;
+    }
+    const labelFields = ["tiktokLabel", "instagramLabel", "discordLabel", "youtubeLabel"];
+    if (labelFields.some(field => !content[field] || content[field].length > 100)) {
+      status.textContent = "Please enter a display name for each social link (100 characters or fewer).";
+      return;
+    }
+    content.updatedAt = firebase.firestore.FieldValue.serverTimestamp();
+    await window.firebaseDbReady;
+    await firebase.firestore().collection("websiteContent").doc("social-links").set(content, {merge:true});
+    status.textContent = "Social links saved! Refresh the homepage to see the updated links.";
+  } catch (error) {
+    console.error("Social links save error:", error);
+    status.textContent = "Unable to save social links. Check your connection and try again.";
   } finally {
     button.disabled = false;
   }
