@@ -135,12 +135,15 @@ if (loginForm) {
     const password =
       document.getElementById("password").value;
 
+    let loginStage = "checking your email and password";
+
     try {
       const credential =
         await auth.signInWithEmailAndPassword(email, password);
 
       const user = credential.user;
 
+      loginStage = "refreshing your account information";
       await user.reload();
 
       await user.getIdTokenResult(true);
@@ -168,7 +171,9 @@ if (loginForm) {
       }
 
       // SAVE MEMBER PROFILE
+      loginStage = "reading or creating your member profile";
       await saveMemberProfile(user);
+      loginStage = "updating your latest sign-in time";
       await updateMemberLastSignIn(user);
 
       alert("Welcome back to the Royal Crimson SMP!");
@@ -179,7 +184,7 @@ if (loginForm) {
       console.error("Login error:", error);
 
       alert(
-        "Unable to sign in:\n\n" +
+        "Unable to sign in while " + loginStage + ":\n\n" +
         error.message
       );
     }
