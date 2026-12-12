@@ -402,6 +402,7 @@ footer strong {
   <a href="#publish">Publish</a>
   <a href="#website-management">Website Editor</a>
   <a href="#reigm-management">Reigm Editor</a>
+  <a href="#zephyrial-management">Zephyrial Editor</a>
   <a href="#announcements">Announcements</a>
   <a href="#community-chat">Group Chat</a>
   <a href="#kingdoms">Kingdoms</a>
@@ -512,6 +513,62 @@ footer strong {
     <button id="load-reigm-content" type="button">Reload Saved Reigm Content</button>
     <button id="save-reigm-content" type="button">Save Reigm Empire Changes</button>
     <p id="reigm-editor-status" role="status" aria-live="polite">Loading Reigm Empire content...</p>
+  </section>
+
+  
+  <section class="panel" id="zephyrial-management">
+    <h2>☀️ Zephyrial Empire Management</h2>
+    <p>Edit the Zephyrial Empire profile, flag, identity cards, Great War information, Festival of Two Crowns, and future section. Changes are saved to Firebase and appear on the public Zephyrial page after it is refreshed.</p>
+    <h3>Empire introduction</h3>
+    <label for="zephyrial-eyebrow">Small heading above the kingdom name</label>
+    <input id="zephyrial-eyebrow" type="text" maxlength="120">
+    <label for="zephyrial-title">Kingdom name</label>
+    <input id="zephyrial-title" type="text" maxlength="100">
+    <label for="zephyrial-motto">Motto / subtitle</label>
+    <input id="zephyrial-motto" type="text" maxlength="200">
+    <label for="zephyrial-hero-copy">Short introduction</label>
+    <textarea id="zephyrial-hero-copy" maxlength="1200"></textarea>
+    <label for="zephyrial-flag-url">Official flag image URL or image path</label>
+    <input id="zephyrial-flag-url" type="text" maxlength="1000" placeholder="https://... or image filename">
+    <h3>Identity and History</h3>
+    <label for="zephyrial-identity-eyebrow">Small heading</label>
+    <input id="zephyrial-identity-eyebrow" type="text" maxlength="120">
+    <label for="zephyrial-identity-title">Section title</label>
+    <input id="zephyrial-identity-title" type="text" maxlength="180">
+    <label for="zephyrial-identity-intro">Introduction paragraph</label>
+    <textarea id="zephyrial-identity-intro" maxlength="1600"></textarea>
+    <div id="zephyrial-identity-fields"></div>
+    <h3>The Great War</h3>
+    <label for="zephyrial-war-eyebrow">Small heading</label>
+    <input id="zephyrial-war-eyebrow" type="text" maxlength="120">
+    <label for="zephyrial-war-title">Section title</label>
+    <input id="zephyrial-war-title" type="text" maxlength="180">
+    <label for="zephyrial-war-intro">Introduction paragraph</label>
+    <textarea id="zephyrial-war-intro" maxlength="1600"></textarea>
+    <div id="zephyrial-war-fields"></div>
+    <h3>Festival of Two Crowns</h3>
+    <label for="zephyrial-festival-eyebrow">Small heading</label>
+    <input id="zephyrial-festival-eyebrow" type="text" maxlength="120">
+    <label for="zephyrial-festival-title">Section title</label>
+    <input id="zephyrial-festival-title" type="text" maxlength="180">
+    <label for="zephyrial-festival-heading">Card heading</label>
+    <input id="zephyrial-festival-heading" type="text" maxlength="180">
+    <label for="zephyrial-festival-paragraph-0">First paragraph</label>
+    <textarea id="zephyrial-festival-paragraph-0" maxlength="1600"></textarea>
+    <label for="zephyrial-festival-paragraph-1">Second paragraph</label>
+    <textarea id="zephyrial-festival-paragraph-1" maxlength="1600"></textarea>
+    <label for="zephyrial-festival-paragraph-2">Third paragraph</label>
+    <textarea id="zephyrial-festival-paragraph-2" maxlength="1600"></textarea>
+    <h3>The Future of Zephyrial</h3>
+    <label for="zephyrial-future-eyebrow">Small heading</label>
+    <input id="zephyrial-future-eyebrow" type="text" maxlength="120">
+    <label for="zephyrial-future-title">Section title</label>
+    <input id="zephyrial-future-title" type="text" maxlength="180">
+    <label for="zephyrial-future-description">Description paragraph</label>
+    <textarea id="zephyrial-future-description" maxlength="1600"></textarea>
+    <button id="load-zephyrial-content" type="button">Reload Saved Zephyrial Content</button>
+    <button id="save-zephyrial-content" type="button">Save Zephyrial Empire Changes</button>
+    <p id="zephyrial-editor-status" role="status" aria-live="polite">Loading Zephyrial Empire content...</p>
   </section>
 
   <section class="panel" id="members">
@@ -682,6 +739,7 @@ auth.onAuthStateChanged(async function(user) {
       loadMemberAccounts();
       loadHomepageEditor();
       loadReigmEditor();
+      loadZephyrialEditor();
 
     } else {
       document.getElementById("access-message").textContent =
@@ -1193,7 +1251,223 @@ function buildReigmSectionFields() {
 
 function isSafeKingdomImage(value) {
   const image = value.trim();
-  return /^(https?:\/\/[^\s]+|\/?[a-zA-Z0-9._~!// SIGN OUT'()*+,;=:@% -]+(?:\/[a-zA-Z0-9._~!// SIGN OUT'()*+,;=:@% -]*)*)$/.test(image)
+  return /^(https?:\/\/[^\s]+|\/?[a-zA-Z0-9._~!
+ 
+// ZEPHYRIAL EMPIRE CONTENT EDITOR
+const zephyrialDefaults = {
+  eyebrow: "OFFICIAL EMPIRE PROFILE",
+  title: "Zephyrial Empire",
+  motto: "Land of Neutrality",
+  heroCopy: "An empire built around friendship and working together. Founded by King Jack, Zephyrial is part of the history and future of the Royal Crimson SMP.",
+  flagUrl: "77C5F3F1-02F2-4909-9609-2E83E7E13FF4.png",
+  identity: {
+    eyebrow: "THE EMPIRE",
+    title: "Identity and History",
+    intro: "The Zephyrial Empire is one of the kingdoms of the Royal Crimson SMP. Its history includes an alliance with Reigm and a hope for renewed friendship.",
+    cards: [
+      {heading:"Empire Identity",description:"Land of Neutrality."},
+      {heading:"Founder",description:"King Jack founded the Zephyrial Empire."},
+      {heading:"Official Motto",description:"“Friendship and Working Together.”"},
+      {heading:"Leadership",description:"A new ruler is expected to be appointed. The successor's name has not yet been confirmed. The ruler will choose the Zephyrial Army commander."},
+      {heading:"Military",description:"The Zephyrial Army serves the empire. Its commander is chosen by the ruler."},
+      {heading:"Territory",description:"Zephyrial territory includes land over water and floating structures. Its capital has not yet been confirmed."},
+      {heading:"Official Flag",description:"The official flag is a white banner with a golden-yellow sun in the center. It was designed by another group member. The meaning of the symbol has not been confirmed."}
+    ]
+  },
+  war: {
+    eyebrow:"THE PAST",
+    title:"The Great War",
+    intro:"A conflict that changed the relationships between the kingdoms of the Royal Crimson SMP.",
+    cards:[
+      {heading:"The Alliance",description:"During the Great War, Zephyrial allied with the Reigm Empire against Endoria."},
+      {heading:"The Retreat",description:"Both allied empires were eventually forced to retreat. There was no winner."},
+      {heading:"Years of Silence",description:"Reigm and Zephyrial have not spoken to each other for years, even though both would like to restore their relationship."}
+    ]
+  },
+  festival:{
+    eyebrow:"A NEW BEGINNING",
+    title:"The Festival of Two Crowns",
+    heading:"A Step Toward Peace",
+    paragraphs:[
+      "The Reigm Empire and Zephyrial Empire are planning a joint peace festival called The Festival of Two Crowns.",
+      "The festival is intended to help restore the relationship between the two empires after years of silence following the Great War.",
+      "Further details about the festival have not yet been confirmed."
+    ]
+  },
+  future:{
+    eyebrow:"THE FUTURE",
+    title:"The Future of Zephyrial",
+    description:"With new leadership expected and the possibility of renewed friendship with Reigm, the next chapter of the Zephyrial Empire has yet to be written."
+  }
+};
+
+function buildZephyrialCardFields(groupName, cards) {
+  const container = document.getElementById("zephyrial-" + groupName + "-fields");
+  container.innerHTML = "";
+  cards.forEach(function(card, index) {
+    const wrapper = document.createElement("div");
+    wrapper.className = "announcement-item";
+    const headingLabel = document.createElement("label");
+    headingLabel.textContent = "Card " + (index + 1) + " heading";
+    headingLabel.htmlFor = "zephyrial-" + groupName + "-heading-" + index;
+    const heading = document.createElement("input");
+    heading.id = headingLabel.htmlFor;
+    heading.type = "text";
+    heading.maxLength = 160;
+    const descriptionLabel = document.createElement("label");
+    descriptionLabel.textContent = "Card " + (index + 1) + " description";
+    descriptionLabel.htmlFor = "zephyrial-" + groupName + "-description-" + index;
+    const description = document.createElement("textarea");
+    description.id = descriptionLabel.htmlFor;
+    description.maxLength = 3000;
+    description.style.minHeight = "110px";
+    wrapper.append(headingLabel, heading, descriptionLabel, description);
+    container.appendChild(wrapper);
+  });
+}
+
+function setZephyrialInput(id, value) {
+  document.getElementById(id).value = typeof value === "string" ? value : "";
+}
+
+async function loadZephyrialEditor() {
+  const status = document.getElementById("zephyrial-editor-status");
+  status.textContent = "Loading saved Zephyrial Empire content...";
+  try {
+    await window.firebaseDbReady;
+    const snapshot = await firebase.firestore().collection("websiteContent").doc("zephyrial-empire").get();
+    const data = snapshot.exists ? snapshot.data() : {};
+    const identity = data.identity || zephyrialDefaults.identity;
+    const war = data.war || zephyrialDefaults.war;
+    const festival = data.festival || zephyrialDefaults.festival;
+    const future = data.future || zephyrialDefaults.future;
+    setZephyrialInput("zephyrial-eyebrow", data.eyebrow || zephyrialDefaults.eyebrow);
+    setZephyrialInput("zephyrial-title", data.title || zephyrialDefaults.title);
+    setZephyrialInput("zephyrial-motto", data.motto || zephyrialDefaults.motto);
+    setZephyrialInput("zephyrial-hero-copy", data.heroCopy || zephyrialDefaults.heroCopy);
+    setZephyrialInput("zephyrial-flag-url", data.flagUrl || zephyrialDefaults.flagUrl);
+    ["eyebrow","title","intro"].forEach(function(key) {
+      setZephyrialInput("zephyrial-identity-" + key, identity[key] || zephyrialDefaults.identity[key]);
+      setZephyrialInput("zephyrial-war-" + key, war[key] || zephyrialDefaults.war[key]);
+    });
+    ["identity","war"].forEach(function(groupName) {
+      const group = groupName === "identity" ? identity : war;
+      const defaults = zephyrialDefaults[groupName].cards;
+      defaults.forEach(function(fallback, index) {
+        const card = (group.cards || [])[index] || fallback;
+        setZephyrialInput("zephyrial-" + groupName + "-heading-" + index, card.heading || fallback.heading);
+        setZephyrialInput("zephyrial-" + groupName + "-description-" + index, card.description || fallback.description);
+      });
+    });
+    ["eyebrow","title","heading"].forEach(function(key) {
+      if (key in zephyrialDefaults.festival) setZephyrialInput("zephyrial-festival-" + key, festival[key] || zephyrialDefaults.festival[key]);
+    });
+    zephyrialDefaults.festival.paragraphs.forEach(function(fallback, index) {
+      setZephyrialInput("zephyrial-festival-paragraph-" + index, (festival.paragraphs || [])[index] || fallback);
+    });
+    setZephyrialInput("zephyrial-future-eyebrow", future.eyebrow || zephyrialDefaults.future.eyebrow);
+    setZephyrialInput("zephyrial-future-title", future.title || zephyrialDefaults.future.title);
+    setZephyrialInput("zephyrial-future-description", future.description || zephyrialDefaults.future.description);
+    status.textContent = snapshot.exists
+      ? "Saved Zephyrial Empire content loaded."
+      : "Current Zephyrial wording loaded. You can edit any field and save when ready.";
+  } catch (error) {
+    console.error("Zephyrial content load error:", error);
+    status.textContent = "Unable to load Zephyrial content. Check the Firebase connection and rules.";
+  }
+}
+
+document.getElementById("load-zephyrial-content").addEventListener("click", loadZephyrialEditor);
+
+document.getElementById("save-zephyrial-content").addEventListener("click", async function() {
+  const status = document.getElementById("zephyrial-editor-status");
+  const button = document.getElementById("save-zephyrial-content");
+  const user = auth.currentUser;
+  if (!user) {
+    status.textContent = "Please sign in again before saving.";
+    return;
+  }
+  button.disabled = true;
+  status.textContent = "Checking administrator permissions...";
+  try {
+    const token = await user.getIdTokenResult();
+    if (token.claims.admin !== true || !user.emailVerified) {
+      status.textContent = "Verified administrator access is required.";
+      return;
+    }
+    const flagUrl = document.getElementById("zephyrial-flag-url").value.trim();
+    if (!isSafeKingdomImage(flagUrl)) {
+      status.textContent = "Please use a valid https image URL or a relative image path for the flag.";
+      return;
+    }
+    const read = id => document.getElementById(id).value.trim();
+    const makeCards = groupName => zephyrialDefaults[groupName].cards.map(function(card, index) {
+      return {
+        heading: read("zephyrial-" + groupName + "-heading-" + index),
+        description: read("zephyrial-" + groupName + "-description-" + index)
+      };
+    });
+    const identityCards = makeCards("identity");
+    const warCards = makeCards("war");
+    const festivalParagraphs = [0,1,2].map(index => read("zephyrial-festival-paragraph-" + index));
+    const content = {
+      eyebrow: read("zephyrial-eyebrow"),
+      title: read("zephyrial-title"),
+      motto: read("zephyrial-motto"),
+      heroCopy: read("zephyrial-hero-copy"),
+      flagUrl: flagUrl,
+      identity: {
+        eyebrow: read("zephyrial-identity-eyebrow"),
+        title: read("zephyrial-identity-title"),
+        intro: read("zephyrial-identity-intro"),
+        cards: identityCards
+      },
+      war: {
+        eyebrow: read("zephyrial-war-eyebrow"),
+        title: read("zephyrial-war-title"),
+        intro: read("zephyrial-war-intro"),
+        cards: warCards
+      },
+      festival: {
+        eyebrow: read("zephyrial-festival-eyebrow"),
+        title: read("zephyrial-festival-title"),
+        heading: read("zephyrial-festival-heading"),
+        paragraphs: festivalParagraphs
+      },
+      future: {
+        eyebrow: read("zephyrial-future-eyebrow"),
+        title: read("zephyrial-future-title"),
+        description: read("zephyrial-future-description")
+      },
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+    };
+    const required = [content.eyebrow,content.title,content.motto,content.heroCopy,
+      content.identity.eyebrow,content.identity.title,content.identity.intro,
+      content.war.eyebrow,content.war.title,content.war.intro,
+      content.festival.eyebrow,content.festival.title,content.festival.heading,
+      ...festivalParagraphs,content.future.eyebrow,content.future.title,content.future.description,
+      ...identityCards.flatMap(card => [card.heading,card.description]),
+      ...warCards.flatMap(card => [card.heading,card.description])];
+    if (required.some(value => !value)) {
+      status.textContent = "Please complete every Zephyrial heading and description before saving.";
+      return;
+    }
+    await window.firebaseDbReady;
+    await firebase.firestore().collection("websiteContent").doc("zephyrial-empire").set(content, {merge:true});
+    status.textContent = "Zephyrial Empire changes saved! Refresh the public Zephyrial page to see them.";
+  } catch (error) {
+    console.error("Zephyrial content save error:", error);
+    status.textContent = "Unable to save Zephyrial changes. Please check your connection and try again.";
+  } finally {
+    button.disabled = false;
+  }
+});
+
+buildZephyrialCardFields("identity", zephyrialDefaults.identity.cards);
+buildZephyrialCardFields("war", zephyrialDefaults.war.cards);
+
+
+// SIGN OUT'()*+,;=:@% -]+(?:\/[a-zA-Z0-9._~!// SIGN OUT'()*+,;=:@% -]*)*)$/.test(image)
     && !/^\s*javascript:/i.test(image);
 }
 
