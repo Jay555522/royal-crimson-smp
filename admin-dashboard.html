@@ -1993,7 +1993,11 @@ document.getElementById("save-picture-content").addEventListener("click", async 
       status.textContent = "Verified administrator access is required.";
       return;
     }
-    const read = key => document.getElementById("picture-" + key).value.trim();
+    const read = key => {
+      const input = document.getElementById("picture-" + pictureFieldSuffix(key));
+      if (!input) throw new Error("Picture Manager input is missing: " + key);
+      return input.value.trim();
+    };
     const pictures = {
       reigm: read("reigm"),
       zephyrial: read("zephyrial"),
