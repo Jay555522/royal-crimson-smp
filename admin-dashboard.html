@@ -405,6 +405,7 @@ footer strong {
   <a href="#zephyrial-management">Zephyrial Editor</a>
   <a href="#endoria-management">Endoria Editor</a>
   <a href="#security-team-management">Security Team Editor</a>
+  <a href="#picture-management">Picture Manager</a>
   <a href="#announcements">Announcements</a>
   <a href="#community-chat">Group Chat</a>
   <a href="#kingdoms">Kingdoms</a>
@@ -686,6 +687,37 @@ footer strong {
     <p id="announcement-status" role="status" aria-live="polite"></p>
   </section>
 
+  <section class="panel" id="picture-management">
+    <h2>🖼️ Website Picture Manager</h2>
+    <p>Update the pictures shown on the homepage and kingdom pages. Use a direct HTTPS image link or an image filename already stored in the website's Images folder. Changes are saved to Firebase; no image uploads or paid storage are required.</p>
+
+    <h3>Kingdom flags and banner</h3>
+    <label for="picture-reigm">Reigm Empire flag</label>
+    <input id="picture-reigm" type="text" maxlength="1000" placeholder="Image URL or filename">
+    <img id="picture-preview-reigm" alt="Reigm flag preview" style="display:none;max-width:220px;max-height:150px;object-fit:contain;border:1px solid var(--gold);border-radius:8px;padding:5px;">
+    <label for="picture-zephyrial">Zephyrial Empire flag</label>
+    <input id="picture-zephyrial" type="text" maxlength="1000" placeholder="Image URL or filename">
+    <img id="picture-preview-zephyrial" alt="Zephyrial flag preview" style="display:none;max-width:220px;max-height:150px;object-fit:contain;border:1px solid var(--gold);border-radius:8px;padding:5px;">
+    <label for="picture-endoria">Endoria flag</label>
+    <input id="picture-endoria" type="text" maxlength="1000" placeholder="Image URL or filename">
+    <img id="picture-preview-endoria" alt="Endoria flag preview" style="display:none;max-width:220px;max-height:150px;object-fit:contain;border:1px solid var(--gold);border-radius:8px;padding:5px;">
+    <label for="picture-security">Royal SMP Security Team banner</label>
+    <input id="picture-security" type="text" maxlength="1000" placeholder="Image URL or filename">
+    <img id="picture-preview-security" alt="Security Team banner preview" style="display:none;max-width:320px;max-height:170px;object-fit:contain;border:1px solid var(--gold);border-radius:8px;padding:5px;">
+
+    <h3>Homepage gallery</h3>
+    <label for="picture-gallery-one">Gallery picture 1 — Royal Character Display</label>
+    <input id="picture-gallery-one" type="text" maxlength="1000" placeholder="Image URL or filename">
+    <img id="picture-preview-gallery-one" alt="Gallery picture one preview" style="display:none;max-width:320px;max-height:180px;object-fit:contain;border:1px solid var(--gold);border-radius:8px;padding:5px;">
+    <label for="picture-gallery-two">Gallery picture 2 — Castle Grounds</label>
+    <input id="picture-gallery-two" type="text" maxlength="1000" placeholder="Image URL or filename">
+    <img id="picture-preview-gallery-two" alt="Gallery picture two preview" style="display:none;max-width:320px;max-height:180px;object-fit:contain;border:1px solid var(--gold);border-radius:8px;padding:5px;">
+
+    <button id="load-picture-content" type="button">Reload Saved Pictures</button>
+    <button id="save-picture-content" type="button">Save Picture Changes</button>
+    <p id="picture-manager-status" role="status" aria-live="polite">Loading saved pictures...</p>
+  </section>
+
   <section class="panel" id="announcements">
     <h2>📋 Announcement Management</h2>
     <p>View, search, edit, and delete official announcements.</p>
@@ -809,6 +841,7 @@ auth.onAuthStateChanged(async function(user) {
       loadZephyrialEditor();
       loadEndoriaEditor();
       loadSecurityEditor();
+      loadPictureManager();
 
     } else {
       document.getElementById("access-message").textContent =
@@ -1860,6 +1893,124 @@ document.getElementById("save-reigm-content").addEventListener("click", async fu
 });
 
 buildReigmSectionFields();
+
+
+// WEBSITE PICTURE MANAGER
+const pictureDefaults = {
+  reigm: "reigm-empire-official-flag 2.jpeg",
+  zephyrial: "77C5F3F1-02F2-4909-9609-2E83E7E13FF4.png",
+  endoria: "endoria-official-flag 2.jpeg",
+  security: "royal-smp-security-team-banner 2.jpeg",
+  galleryOne: "smp-screenshot-1 2.jpeg",
+  galleryTwo: "smp-screenshot-2 2.jpeg"
+};
+
+function updatePicturePreview(key) {
+  const input = document.getElementById("picture-" + key);
+  const preview = document.getElementById("picture-preview-" + key);
+  const value = input.value.trim();
+  if (!value || !isSafeKingdomImage(value)) {
+    preview.removeAttribute("src");
+    preview.style.display = "none";
+    return;
+  }
+  preview.src = value;
+  preview.style.display = "block";
+  preview.onerror = function() {
+    preview.style.display = "none";
+  };
+}
+
+async function loadPictureManager() {
+  const status = document.getElementById("picture-manager-status");
+  status.textContent = "Loading saved picture settings...";
+  try {
+    await window.firebaseDbReady;
+    const db = firebase.firestore();
+    const ids = ["reigm-empire","zephyrial-empire","endoria","security-team","pictures"];
+    const snapshots = await Promise.all(ids.map(id => db.collection("websiteContent").doc(id).get()));
+    const values = {};
+    ids.forEach((id,index) => values[id] = snapshots[index].exists ? snapshots[index].data() : {});
+    const current = {
+      reigm: values["reigm-empire"].flagUrl || pictureDefaults.reigm,
+      zephyrial: values["zephyrial-empire"].flagUrl || pictureDefaults.zephyrial,
+      endoria: values.endoria.flagUrl || pictureDefaults.endoria,
+      security: values["security-team"].bannerUrl || pictureDefaults.security,
+      galleryOne: values.pictures.galleryOneUrl || pictureDefaults.galleryOne,
+      galleryTwo: values.pictures.galleryTwoUrl || pictureDefaults.galleryTwo
+    };
+    Object.keys(current).forEach(function(key) {
+      document.getElementById("picture-" + key).value = current[key];
+      updatePicturePreview(key);
+    });
+    status.textContent = "Saved picture settings loaded. Preview each image before saving.";
+  } catch (error) {
+    console.error("Picture manager load error:", error);
+    status.textContent = "Unable to load saved pictures. Check the Firebase connection and rules.";
+  }
+}
+
+["reigm","zephyrial","endoria","security","gallery-one","gallery-two"].forEach(function(key) {
+  const normalized = key === "gallery-one" ? "galleryOne" : key === "gallery-two" ? "galleryTwo" : key;
+  document.getElementById("picture-" + normalized).addEventListener("input", function() {
+    updatePicturePreview(normalized);
+  });
+});
+
+document.getElementById("load-picture-content").addEventListener("click", loadPictureManager);
+
+document.getElementById("save-picture-content").addEventListener("click", async function() {
+  const status = document.getElementById("picture-manager-status");
+  const button = document.getElementById("save-picture-content");
+  const user = auth.currentUser;
+  if (!user) {
+    status.textContent = "Please sign in again before saving.";
+    return;
+  }
+  button.disabled = true;
+  status.textContent = "Checking administrator permissions...";
+  try {
+    const token = await user.getIdTokenResult();
+    if (token.claims.admin !== true || !user.emailVerified) {
+      status.textContent = "Verified administrator access is required.";
+      return;
+    }
+    const read = key => document.getElementById("picture-" + key).value.trim();
+    const pictures = {
+      reigm: read("reigm"),
+      zephyrial: read("zephyrial"),
+      endoria: read("endoria"),
+      security: read("security"),
+      galleryOne: read("galleryOne"),
+      galleryTwo: read("galleryTwo")
+    };
+    if (Object.values(pictures).some(value => !isSafeKingdomImage(value))) {
+      status.textContent = "Each picture must use a valid HTTPS image URL or a relative image filename/path.";
+      return;
+    }
+    await window.firebaseDbReady;
+    const db = firebase.firestore();
+    const stamp = firebase.firestore.FieldValue.serverTimestamp();
+    await Promise.all([
+      db.collection("websiteContent").doc("reigm-empire").set({flagUrl:pictures.reigm,updatedAt:stamp},{merge:true}),
+      db.collection("websiteContent").doc("zephyrial-empire").set({flagUrl:pictures.zephyrial,updatedAt:stamp},{merge:true}),
+      db.collection("websiteContent").doc("endoria").set({flagUrl:pictures.endoria,updatedAt:stamp},{merge:true}),
+      db.collection("websiteContent").doc("security-team").set({bannerUrl:pictures.security,updatedAt:stamp},{merge:true}),
+      db.collection("websiteContent").doc("pictures").set({
+        galleryOneUrl:pictures.galleryOne,
+        galleryTwoUrl:pictures.galleryTwo,
+        updatedAt:stamp
+      },{merge:true})
+    ]);
+    status.textContent = "Picture changes saved! Refresh the homepage and kingdom pages to see the updated images.";
+    Object.keys(pictures).forEach(updatePicturePreview);
+  } catch (error) {
+    console.error("Picture manager save error:", error);
+    status.textContent = "Unable to save picture changes. Check your connection and try again.";
+  } finally {
+    button.disabled = false;
+  }
+});
 
 
 // SIGN OUT
