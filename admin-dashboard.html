@@ -263,6 +263,47 @@ button:disabled {
   color: var(--light-gold);
 }
 
+.management-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 14px;
+  margin-top: 22px;
+}
+
+.management-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 125px;
+  padding: 18px;
+  color: #f8edf0;
+  text-decoration: none;
+  background: var(--panel-light);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+.management-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--gold);
+  background: rgba(90, 28, 48, 0.98);
+}
+
+.management-card span {
+  font-size: 25px;
+}
+
+.management-card strong {
+  color: var(--light-gold);
+  font-size: 16px;
+}
+
+.management-card small {
+  color: #e5cfd6;
+  line-height: 1.45;
+}
+
 .kingdom-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
@@ -400,14 +441,7 @@ footer strong {
   <a href="#overview">Overview</a>
   <a href="#members">Members</a>
   <a href="#publish">Publish</a>
-  <a href="#website-management">Website Editor</a>
-  <a href="#reigm-management">Reigm Editor</a>
-  <a href="#zephyrial-management">Zephyrial Editor</a>
-  <a href="#endoria-management">Endoria Editor</a>
-  <a href="#security-team-management">Security Team Editor</a>
-  <a href="#picture-management">Picture Manager</a>
-  <a href="#social-links-management">Social Links Editor</a>
-  <a href="#news-management">News & Updates Editor</a>
+  <a href="#website-management">Website Management</a>
   <a href="#announcements">Announcements</a>
   <a href="#community-chat">Group Chat</a>
   <a href="#kingdoms">Kingdoms</a>
@@ -460,6 +494,21 @@ footer strong {
   </section>
 
   <section class="panel" id="website-management">
+    <h2>👑 Website Management</h2>
+    <p>Choose an editor below to manage the public Royal Crimson SMP website. Your existing editors and saved content remain in place.</p>
+    <div class="management-grid">
+      <a class="management-card" href="#homepage-management"><span>🏠</span><strong>Homepage Editor</strong><small>Welcome, About, and Joining sections</small></a>
+      <a class="management-card" href="#reigm-management"><span>👑</span><strong>Reigm Empire Editor</strong><small>Kingdom information and history</small></a>
+      <a class="management-card" href="#zephyrial-management"><span>☀️</span><strong>Zephyrial Editor</strong><small>Empire profile and story</small></a>
+      <a class="management-card" href="#endoria-management"><span>🟣</span><strong>Endoria Editor</strong><small>Kingdom information and history</small></a>
+      <a class="management-card" href="#security-team-management"><span>🛡️</span><strong>Security Team Editor</strong><small>Team profile and purpose</small></a>
+      <a class="management-card" href="#picture-management"><span>🖼️</span><strong>Picture Manager</strong><small>Flags, banner, and gallery images</small></a>
+      <a class="management-card" href="#social-links-management"><span>🔗</span><strong>Social Links Editor</strong><small>Community and support links</small></a>
+      <a class="management-card" href="#news-management"><span>📰</span><strong>News & Updates Editor</strong><small>Publish and manage website news</small></a>
+    </div>
+  </section>
+
+  <section class="panel" id="homepage-management">
     <h2>📝 Homepage Management</h2>
     <p>Edit the homepage welcome, About, and Joining sections. Changes are saved to Firebase and shown to website visitors.</p>
 
