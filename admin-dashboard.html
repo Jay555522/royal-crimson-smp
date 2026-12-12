@@ -1951,7 +1951,11 @@ async function loadPictureManager() {
       galleryTwo: values.pictures.galleryTwoUrl || pictureDefaults.galleryTwo
     };
     Object.keys(current).forEach(function(key) {
-      document.getElementById("picture-" + key).value = current[key];
+      const input = document.getElementById("picture-" + pictureFieldSuffix(key));
+      if (!input) {
+        throw new Error("Picture Manager input is missing: " + key);
+      }
+      input.value = current[key];
       updatePicturePreview(key);
     });
     status.textContent = "Saved picture settings loaded. Preview each image before saving.";
