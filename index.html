@@ -141,7 +141,7 @@
             <span class="status">Established</span>
           </div>
           <figure class="flag-display">
-            <img src="reigm-empire-official-flag 2.jpeg" alt="Official Reigm Empire flag">
+            <img id="home-reigm-flag" src="reigm-empire-official-flag 2.jpeg" alt="Official Reigm Empire flag">
             <figcaption>Official Reigm Empire Flag</figcaption>
           </figure>
           <h3>Reigm Empire</h3>
@@ -160,7 +160,7 @@
             <span class="status">Established</span>
           </div>
           <figure class="flag-display">
-            <img src="77C5F3F1-02F2-4909-9609-2E83E7E13FF4.png" alt="Official Zephyrial Empire flag with a golden-yellow sun">
+            <img id="home-zephyrial-flag" src="77C5F3F1-02F2-4909-9609-2E83E7E13FF4.png" alt="Official Zephyrial Empire flag with a golden-yellow sun">
             <figcaption>Official Zephyrial Empire Flag</figcaption>
           </figure>
           <h3>Zephyrial Empire</h3>
@@ -179,7 +179,7 @@
             <span class="status">Established</span>
           </div>
           <figure class="flag-display">
-            <img src="endoria-official-flag 2.jpeg" alt="Official Endoria flag">
+            <img id="home-endoria-flag" src="endoria-official-flag 2.jpeg" alt="Official Endoria flag">
             <figcaption>Official Endoria Flag</figcaption>
           </figure>
           <h3>Endoria</h3>
@@ -198,7 +198,7 @@
             <span class="status">Active organization</span>
           </div>
           <figure class="flag-display">
-            <img src="royal-smp-security-team-banner 2.jpeg" alt="Official Royal SMP Security Team banner with a golden-orange sun emblem">
+            <img id="home-security-banner" src="royal-smp-security-team-banner 2.jpeg" alt="Official Royal SMP Security Team banner with a golden-orange sun emblem">
             <figcaption>Official Security Team Banner</figcaption>
           </figure>
           <h3>Royal SMP Security Team</h3>
@@ -280,11 +280,11 @@
       </div>
       <div class="gallery-grid">
         <figure class="gallery-photo">
-          <img src="smp-screenshot-1 2.jpeg" alt="Minecraft character display inside a Reigm Empire castle area">
+          <img id="home-gallery-one" src="smp-screenshot-1 2.jpeg" alt="Minecraft character display inside a Reigm Empire castle area">
           <figcaption><strong>Royal Character Display</strong><small>Royal Crimson SMP screenshot</small></figcaption>
         </figure>
         <figure class="gallery-photo">
-          <img src="smp-screenshot-2 2.jpeg" alt="Minecraft character standing in front of a castle and water feature">
+          <img id="home-gallery-two" src="smp-screenshot-2 2.jpeg" alt="Minecraft character standing in front of a castle and water feature">
           <figcaption><strong>Castle Grounds</strong><small>Royal Crimson SMP screenshot</small></figcaption>
         </figure>
         <div class="gallery-slot">
@@ -374,6 +374,36 @@
         if (groupsLink) document.getElementById("home-groups-link").href = groupsLink;
       } catch (error) {
         console.warn("Using default homepage content; saved content could not be loaded.", error);
+      }
+    })();
+
+    (async function loadPublicWebsitePictures() {
+      const safeImage = value => typeof value === "string" &&
+        /^(https:\/\/[^\s]+|\/?[a-zA-Z0-9._~!    })();
+  </script>
+  <script src="script.js"></script>'()*+,;=:@% -]+(?:\/[a-zA-Z0-9._~!    })();
+  </script>
+  <script src="script.js"></script>'()*+,;=:@% -]+)*(?:[?#][^\s]*)?)$/i.test(value) &&
+        !/^\s*javascript:/i.test(value);
+      const applyImage = (id,value) => {
+        const image = document.getElementById(id);
+        if (image && safeImage(value)) image.src = value;
+      };
+      try {
+        await window.firebaseDbReady;
+        const db = firebase.firestore();
+        const ids = ["reigm-empire","zephyrial-empire","endoria","security-team","pictures"];
+        const snapshots = await Promise.all(ids.map(id => db.collection("websiteContent").doc(id).get()));
+        const values = {};
+        ids.forEach((id,index) => values[id] = snapshots[index].exists ? snapshots[index].data() : {});
+        applyImage("home-reigm-flag",values["reigm-empire"].flagUrl);
+        applyImage("home-zephyrial-flag",values["zephyrial-empire"].flagUrl);
+        applyImage("home-endoria-flag",values.endoria.flagUrl);
+        applyImage("home-security-banner",values["security-team"].bannerUrl);
+        applyImage("home-gallery-one",values.pictures.galleryOneUrl);
+        applyImage("home-gallery-two",values.pictures.galleryTwoUrl);
+      } catch (error) {
+        console.warn("Using default website pictures; saved picture settings could not be loaded.",error);
       }
     })();
   </script>
