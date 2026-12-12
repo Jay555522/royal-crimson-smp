@@ -170,5 +170,83 @@
 </footer>
 
 <script src="script.js"></script>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase-auth.js"></script>
+<script>
+(async function() {
+  try {
+    await window.firebaseDbReady;
+    const snapshot = await firebase.firestore().collection("websiteContent").doc("security-team").get();
+    if (!snapshot.exists) return;
+    const data = snapshot.data();
+    const setText = (element, value) => {
+      if (element && typeof value === "string") element.textContent = value;
+    };
+    const hero = document.querySelector("main > .hero");
+    if (hero) {
+      setText(hero.querySelector(".eyebrow"), data.eyebrow);
+      setText(hero.querySelector("h1"), data.title);
+      setText(hero.querySelector(".hero-subtitle"), data.motto);
+      setText(hero.querySelector(".hero-copy"), data.heroCopy);
+    }
+    const sections = document.querySelectorAll("main > .section");
+    const banner = sections[0] && sections[0].querySelector("img");
+    if (banner && typeof data.bannerUrl === "string" && /^(https:\/\/[^\s]+|\/?[a-zA-Z0-9._~!()*+,;=:@% -]+(?:\/[a-zA-Z0-9._~!()*+,;=:@% -]+)*)$/.test(data.bannerUrl)) {
+      banner.src = data.bannerUrl;
+    }
+    const about = data.about;
+    if (sections[1] && about) {
+      const heading = sections[1].querySelector(".section-heading");
+      if (heading) {
+        setText(heading.querySelector(".eyebrow"), about.eyebrow);
+        setText(heading.querySelector(".section-title"), about.title);
+        setText(heading.querySelector("p:not(.eyebrow)"), about.intro);
+      }
+      if (Array.isArray(about.cards)) {
+        sections[1].querySelectorAll(".rules-grid .rule").forEach((card, index) => {
+          const item = about.cards[index];
+          if (item) {
+            setText(card.querySelector("h3"), item.heading);
+            setText(card.querySelector("p"), item.description);
+          }
+        });
+      }
+    }
+    const leadership = data.leadership;
+    if (sections[2] && leadership) {
+      const heading = sections[2].querySelector(".section-heading");
+      if (heading) {
+        setText(heading.querySelector(".eyebrow"), leadership.eyebrow);
+        setText(heading.querySelector(".section-title"), leadership.title);
+      }
+      setText(sections[2].querySelector(".rule h3"), leadership.name);
+      setText(sections[2].querySelector(".rule p"), leadership.description);
+    }
+    const symbol = data.symbol;
+    if (sections[3] && symbol) {
+      const heading = sections[3].querySelector(".section-heading");
+      if (heading) {
+        setText(heading.querySelector(".eyebrow"), symbol.eyebrow);
+        setText(heading.querySelector(".section-title"), symbol.title);
+        setText(heading.querySelector("p:not(.eyebrow)"), symbol.description);
+      }
+    }
+    const commitment = data.commitment;
+    if (sections[4] && commitment) {
+      const heading = sections[4].querySelector(".section-heading");
+      if (heading) {
+        setText(heading.querySelector(".eyebrow"), commitment.eyebrow);
+        setText(heading.querySelector(".section-title"), commitment.title);
+        setText(heading.querySelector("p:not(.eyebrow)"), commitment.description);
+      }
+    }
+  } catch (error) {
+    console.error("Public Security Team content load error:", error);
+  }
+})();
+</script>
+
 </body>
 </html>
