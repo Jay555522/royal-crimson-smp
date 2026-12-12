@@ -264,10 +264,10 @@
         <p>Follow the SMP and keep up with community updates.</p>
       </div>
       <div class="social-links">
-        <a href="https://www.tiktok.com/@parroptx2634254" target="_blank" rel="noopener noreferrer"><span>♪</span><div><strong>TikTok</strong><small>@parroptx2634254</small></div><b>↗</b></a>
-        <a href="https://www.instagram.com/Parrotx250/" target="_blank" rel="noopener noreferrer"><span>◎</span><div><strong>Instagram</strong><small>@Parrotx250</small></div><b>↗</b></a>
-        <a href="https://discord.gg/jfqG7PgtCz" target="_blank" rel="noopener noreferrer"><span>◈</span><div><strong>Discord</strong><small>Join the community</small></div><b>↗</b></a>
-        <a href="https://www.youtube.com/@ReigmEmpire24" target="_blank" rel="noopener noreferrer"><span>▶</span><div><strong>YouTube</strong><small>@ReigmEmpire24</small></div><b>↗</b></a>
+        <a id="social-tiktok-link" href="https://www.tiktok.com/@parroptx2634254" target="_blank" rel="noopener noreferrer"><span>♪</span><div><strong>TikTok</strong><small id="social-tiktok-label">@parroptx2634254</small></div><b>↗</b></a>
+        <a id="social-instagram-link" href="https://www.instagram.com/Parrotx250/" target="_blank" rel="noopener noreferrer"><span>◎</span><div><strong>Instagram</strong><small id="social-instagram-label">@Parrotx250</small></div><b>↗</b></a>
+        <a id="social-discord-link" href="https://discord.gg/jfqG7PgtCz" target="_blank" rel="noopener noreferrer"><span>◈</span><div><strong>Discord</strong><small id="social-discord-label">Join the community</small></div><b>↗</b></a>
+        <a id="social-youtube-link" href="https://www.youtube.com/@ReigmEmpire24" target="_blank" rel="noopener noreferrer"><span>▶</span><div><strong>YouTube</strong><small id="social-youtube-label">@ReigmEmpire24</small></div><b>↗</b></a>
       </div>
     </section>
 
@@ -303,7 +303,7 @@
       <p>Help us keep our kingdom growing! If you enjoy the Royal Crimson SMP and would like to support the server, you can send an optional contribution through Cash App.</p>
       <p>Every bit of support is appreciated. Thank you for being part of our community!</p>
       <a class="support-button"
-         href="https://cash.app/$JosephHaines90"
+         id="support-cashapp-link" href="https://cash.app/$JosephHaines90"
          target="_blank"
          rel="noopener noreferrer">
         Support Us on Cash App
@@ -511,6 +511,44 @@
         hideLightbox();
       }
     });
+  </script>
+  <script>
+    (async function loadPublicSocialLinks() {
+      function safeHttpsUrl(value) {
+        try {
+          const parsed = new URL(String(value || "").trim());
+          return parsed.protocol === "https:" && !!parsed.hostname && !parsed.username && !parsed.password
+            ? parsed.href : null;
+        } catch (error) {
+          return null;
+        }
+      }
+      try {
+        await window.firebaseDbReady;
+        const snapshot = await firebase.firestore().collection("websiteContent").doc("social-links").get();
+        if (!snapshot.exists) return;
+        const data = snapshot.data() || {};
+        const links = [
+          ["tiktokUrl", "social-tiktok-link", "tiktokLabel", "social-tiktok-label"],
+          ["instagramUrl", "social-instagram-link", "instagramLabel", "social-instagram-label"],
+          ["discordUrl", "social-discord-link", "discordLabel", "social-discord-label"],
+          ["youtubeUrl", "social-youtube-link", "youtubeLabel", "social-youtube-label"]
+        ];
+        links.forEach(function(item) {
+          const href = safeHttpsUrl(data[item[0]]);
+          const label = typeof data[item[2]] === "string" ? data[item[2]].trim() : "";
+          const anchor = document.getElementById(item[1]);
+          const labelElement = document.getElementById(item[3]);
+          if (anchor && href) anchor.href = href;
+          if (labelElement && label && label.length <= 100) labelElement.textContent = label;
+        });
+        const cashAppUrl = safeHttpsUrl(data.cashAppUrl);
+        const cashAppLink = document.getElementById("support-cashapp-link");
+        if (cashAppLink && cashAppUrl) cashAppLink.href = cashAppUrl;
+      } catch (error) {
+        console.warn("Using default community links; saved social links could not be loaded.", error);
+      }
+    })();
   </script>
 </body>
 </html>
