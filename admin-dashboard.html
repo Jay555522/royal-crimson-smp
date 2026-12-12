@@ -247,6 +247,33 @@ button:disabled {
   margin: 6px 0;
 }
 
+.member-account-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 16px 0;
+}
+
+.member-account-toolbar input {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+
+.member-account-toolbar button {
+  margin: 0;
+}
+
+.member-account-badge {
+  display: inline-block;
+  margin: 0 0 8px;
+  padding: 4px 9px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--light-gold);
+  font-size: 0.82rem;
+}
+
 .delete-button {
   background: #541020;
 }
@@ -691,20 +718,28 @@ footer strong {
   </section>
 
   <section class="panel" id="members">
-    <h2>👥 Member Accounts</h2>
+    <h2>👥 Account Management Center</h2>
     <p>
-      View the member profiles saved in the Royal Crimson SMP database.
+      View and search verified member profiles saved in the Royal Crimson SMP database.
+    </p>
+    <p>
+      <strong>Important:</strong> This list includes members whose email has been verified
+      and who have signed in successfully. It is not a complete list of every Firebase
+      registration or unverified sign-up.
     </p>
 
-    <input
-      type="search"
-      id="member-account-search"
-      placeholder="🔍 Search member email..."
-      aria-label="Search member accounts"
-    >
+    <div class="member-account-toolbar">
+      <input
+        type="search"
+        id="member-account-search"
+        placeholder="🔍 Search member email..."
+        aria-label="Search member accounts"
+      >
+      <button type="button" id="refresh-member-accounts">↻ Refresh Accounts</button>
+    </div>
 
     <p id="member-account-status" role="status" aria-live="polite">
-      Loading member accounts...
+      Loading verified member profiles...
     </p>
 
     <div id="member-account-list">
@@ -1220,12 +1255,13 @@ async function loadMemberAccounts() {
 
       memberAccountsData.push({
         email: data.email || "Email unavailable",
-        createdAt: data.createdAt || null
+        createdAt: data.createdAt || null,
+        lastSignIn: data.lastProfileUpdate || null
       });
     });
 
     status.textContent =
-      "Registered member profiles found: " + memberAccountsData.length;
+      "Verified member profiles found: " + memberAccountsData.length;
 
     document.getElementById("member-total").textContent =
       memberAccountsData.length;
@@ -1279,14 +1315,39 @@ function displayMemberAccounts() {
 
     date.textContent = "Registered: " + registrationDate;
 
+    let lastSignInText = "No verified sign-in update recorded yet";
+    if (account.lastSignIn && typeof account.lastSignIn.toDate === "function") {
+      lastSignInText = account.lastSignIn.toDate().toLocaleString();
+    }
+
+    const lastSignIn = document.createElement("p");
+    lastSignIn.textContent = "Last verified sign-in recorded: " + lastSignInText;
+
+    const badge = document.createElement("span");
+    badge.className = "member-account-badge";
+    badge.textContent = "Verified member profile";
+
+    item.appendChild(badge);
     item.appendChild(heading);
     item.appendChild(date);
+    item.appendChild(lastSignIn);
     list.appendChild(item);
   });
 }
 
 document.getElementById("member-account-search")
   .addEventListener("input", displayMemberAccounts);
+
+document.getElementById("refresh-member-accounts")
+  .addEventListener("click", async function() {
+    const button = this;
+    button.disabled = true;
+    try {
+      await loadMemberAccounts();
+    } finally {
+      button.disabled = false;
+    }
+  });
 
 
 // LOAD ANNOUNCEMENTS
