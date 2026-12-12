@@ -1252,10 +1252,10 @@ function buildReigmSectionFields() {
 function isSafeKingdomImage(value) {
   if (typeof value !== "string") return false;
   const image = value.trim();
-  if (!image || /^\\s*javascript:/i.test(image) || /^\\/\\//.test(image)) return false;
+  if (!image || /^\s*javascript:/i.test(image) || /^\/\//.test(image)) return false;
 
-  const isHttpsUrl = /^https:\\/\\/[^\\s]+$/i.test(image);
-  const isRelativePath = /^\\/?[a-zA-Z0-9._~!$&'()*+,;=:@% -]+(?:\\/[a-zA-Z0-9._~!$&'()*+,;=:@% -]+)*(?:[?#][^\\s]*)?$/.test(image);
+  const isHttpsUrl = /^https:\/\/[^\s]+$/i.test(image);
+  const isRelativePath = /^\/?[a-zA-Z0-9._~!$&'()*+,;=:@% -]+(?:\/[a-zA-Z0-9._~!$&'()*+,;=:@% -]+)*(?:[?#][^\s]*)?$/.test(image);
 
   return isHttpsUrl || isRelativePath;
 }
