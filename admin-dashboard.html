@@ -407,6 +407,7 @@ footer strong {
   <a href="#security-team-management">Security Team Editor</a>
   <a href="#picture-management">Picture Manager</a>
   <a href="#social-links-management">Social Links Editor</a>
+  <a href="#news-management">News & Updates Editor</a>
   <a href="#announcements">Announcements</a>
   <a href="#community-chat">Group Chat</a>
   <a href="#kingdoms">Kingdoms</a>
@@ -722,6 +723,26 @@ footer strong {
     <p id="social-links-status" role="status" aria-live="polite">Loading saved links...</p>
   </section>
 
+  <section class="panel" id="news-management">
+    <h2>📰 News & Website Updates Editor</h2>
+    <p>Publish public updates that appear in the Latest News section on the homepage. These are separate from member-only announcements.</p>
+    <label for="website-news-category">Update category</label>
+    <select id="website-news-category">
+      <option value="Server News">Server News</option>
+      <option value="Website Update">Website Update</option>
+      <option value="Kingdom News">Kingdom News</option>
+      <option value="Event">Event</option>
+    </select>
+    <label for="website-news-title">Update title</label>
+    <input id="website-news-title" type="text" maxlength="120" placeholder="Enter a news title">
+    <label for="website-news-message">Update details</label>
+    <textarea id="website-news-message" maxlength="3000" placeholder="Write the update visitors will read..."></textarea>
+    <button id="publish-website-news" type="button">Publish Website Update</button>
+    <button id="reload-website-news" type="button">Reload Published Updates</button>
+    <p id="website-news-status" role="status" aria-live="polite">Loading published updates...</p>
+    <div id="website-news-admin-list"><p>Loading updates...</p></div>
+  </section>
+
   <section class="panel" id="picture-management">
     <h2>🖼️ Website Picture Manager</h2>
     <p>Update the pictures shown on the homepage and kingdom pages. Use a direct HTTPS image link or an image filename already stored in the website's Images folder. Changes are saved to Firebase; no image uploads or paid storage are required.</p>
@@ -878,6 +899,7 @@ auth.onAuthStateChanged(async function(user) {
       loadSecurityEditor();
       loadPictureManager();
       loadSocialLinksEditor();
+      loadWebsiteNewsEditor();
 
     } else {
       document.getElementById("access-message").textContent =
@@ -2166,6 +2188,127 @@ document.getElementById("save-social-links").addEventListener("click", async fun
   } finally {
     button.disabled = false;
   }
+});
+
+
+// PUBLIC WEBSITE NEWS & UPDATES
+let websiteNewsItems = [];
+
+function renderWebsiteNewsAdmin() {
+  const list = document.getElementById("website-news-admin-list");
+  list.textContent = "";
+  if (!websiteNewsItems.length) {
+    list.textContent = "No public website updates have been published yet.";
+    return;
+  }
+  websiteNewsItems.forEach(function(item) {
+    const card = document.createElement("article");
+    card.className = "announcement-item";
+    const heading = document.createElement("h3");
+    heading.textContent = item.title || "Untitled update";
+    const category = document.createElement("p");
+    category.textContent = item.category || "News";
+    const message = document.createElement("p");
+    message.className = "announcement-message";
+    message.textContent = item.message || "";
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.textContent = "Delete Update";
+    remove.addEventListener("click", async function() {
+      if (!confirm("Delete this public website update?")) return;
+      const status = document.getElementById("website-news-status");
+      const user = auth.currentUser;
+      if (!user) { status.textContent = "Please sign in again before deleting."; return; }
+      remove.disabled = true;
+      try {
+        const token = await user.getIdTokenResult(true);
+        if (token.claims.admin !== true || !user.emailVerified) {
+          status.textContent = "Verified administrator access is required.";
+          return;
+        }
+        websiteNewsItems = websiteNewsItems.filter(entry => entry.id !== item.id);
+        await firebase.firestore().collection("websiteContent").doc("news").set({
+          items: websiteNewsItems,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, {merge:true});
+        status.textContent = "Website update deleted.";
+        renderWebsiteNewsAdmin();
+      } catch (error) {
+        console.error("Website news delete error:", error);
+        status.textContent = "Unable to delete this update. Please try again.";
+        await loadWebsiteNewsEditor();
+      } finally { remove.disabled = false; }
+    });
+    card.appendChild(heading);
+    card.appendChild(category);
+    card.appendChild(message);
+    card.appendChild(remove);
+    list.appendChild(card);
+  });
+}
+
+async function loadWebsiteNewsEditor() {
+  const status = document.getElementById("website-news-status");
+  status.textContent = "Loading published website updates...";
+  try {
+    await window.firebaseDbReady;
+    const snapshot = await firebase.firestore().collection("websiteContent").doc("news").get();
+    const data = snapshot.exists ? snapshot.data() : {};
+    websiteNewsItems = Array.isArray(data.items) ? data.items : [];
+    websiteNewsItems = websiteNewsItems
+      .filter(item => item && typeof item.id === "string" && typeof item.title === "string" && typeof item.message === "string")
+      .sort((a,b) => String(b.publishedAt || "").localeCompare(String(a.publishedAt || "")));
+    renderWebsiteNewsAdmin();
+    status.textContent = websiteNewsItems.length
+      ? "Published website updates loaded."
+      : "No public updates yet. You can publish the first one here.";
+  } catch (error) {
+    console.error("Website news load error:", error);
+    status.textContent = "Unable to load website updates. Check the Firebase connection and rules.";
+  }
+}
+
+document.getElementById("reload-website-news").addEventListener("click", loadWebsiteNewsEditor);
+document.getElementById("publish-website-news").addEventListener("click", async function() {
+  const status = document.getElementById("website-news-status");
+  const button = document.getElementById("publish-website-news");
+  const title = document.getElementById("website-news-title").value.trim();
+  const message = document.getElementById("website-news-message").value.trim();
+  const category = document.getElementById("website-news-category").value;
+  const user = auth.currentUser;
+  if (!title || !message) { status.textContent = "Please enter both a title and update details."; return; }
+  if (!user) { status.textContent = "Please sign in again before publishing."; return; }
+  button.disabled = true;
+  status.textContent = "Checking administrator permissions...";
+  try {
+    const token = await user.getIdTokenResult(true);
+    if (token.claims.admin !== true || !user.emailVerified) {
+      status.textContent = "Verified administrator access is required.";
+      return;
+    }
+    await window.firebaseDbReady;
+    const ref = firebase.firestore().collection("websiteContent").doc("news");
+    const snapshot = await ref.get();
+    const existing = snapshot.exists && Array.isArray(snapshot.data().items) ? snapshot.data().items : [];
+    const item = {
+      id: "news-" + Date.now() + "-" + Math.random().toString(36).slice(2,8),
+      title: title,
+      category: category,
+      message: message,
+      publishedAt: new Date().toISOString()
+    };
+    await ref.set({
+      items: [item, ...existing.filter(entry => entry && entry.id !== item.id)].slice(0,30),
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+    }, {merge:true});
+    document.getElementById("website-news-title").value = "";
+    document.getElementById("website-news-message").value = "";
+    status.textContent = "Website update published! Refresh the homepage to see it in Latest News.";
+    await loadWebsiteNewsEditor();
+  } catch (error) {
+    console.error("Website news publish error:", error);
+    status.textContent = "Unable to publish this update. Check your connection and try again.";
+  } finally { button.disabled = false; }
 });
 
 
