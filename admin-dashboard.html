@@ -274,6 +274,17 @@ button:disabled {
   font-size: 0.82rem;
 }
 
+.member-account-timeline {
+  margin: 12px 0 18px;
+  padding-left: 24px;
+  border-left: 2px solid var(--gold);
+}
+.member-account-timeline li {
+  margin: 0 0 16px;
+  padding: 0 0 0 8px;
+}
+.member-account-timeline li::marker { color: var(--gold); }
+.member-account-timeline p { margin: 5px 0; }
 .member-account-details {
   background: var(--panel-light);
   border: 1px solid var(--light-gold);
@@ -1420,6 +1431,62 @@ function showMemberAccountDetails(account) {
     paragraph.appendChild(document.createTextNode(row[1]));
     content.appendChild(paragraph);
   });
+
+  // BASIC ACCOUNT TIMELINE — uses existing profile timestamps only.
+  const timelineHeading = document.createElement("h4");
+  timelineHeading.textContent = "Account Activity Timeline";
+  content.appendChild(timelineHeading);
+
+  const timelineNote = document.createElement("p");
+  timelineNote.textContent = "Basic timeline from saved profile records. This is not a complete login or security audit log.";
+  content.appendChild(timelineNote);
+
+  const timeline = document.createElement("ol");
+  timeline.className = "member-account-timeline";
+
+  const events = [];
+  if (account.createdAt) {
+    events.push({
+      date: account.createdAt,
+      title: "Member profile created",
+      detail: "A verified member profile was saved."
+    });
+  }
+  if (account.lastSignIn) {
+    events.push({
+      date: account.lastSignIn,
+      title: "Most recent verified sign-in recorded",
+      detail: "This is the latest sign-in timestamp currently stored."
+    });
+  }
+
+  events.sort(function(a, b) {
+    const aTime = typeof a.date.toDate === "function" ? a.date.toDate().getTime() : 0;
+    const bTime = typeof b.date.toDate === "function" ? b.date.toDate().getTime() : 0;
+    return bTime - aTime;
+  });
+
+  if (!events.length) {
+    const empty = document.createElement("li");
+    empty.textContent = "No timeline events are recorded for this profile yet.";
+    timeline.appendChild(empty);
+  } else {
+    events.forEach(function(event) {
+      const item = document.createElement("li");
+      const title = document.createElement("strong");
+      title.textContent = event.title;
+      const date = document.createElement("p");
+      date.textContent = formatMemberAccountDate(event.date);
+      const detail = document.createElement("p");
+      detail.textContent = event.detail;
+      item.appendChild(title);
+      item.appendChild(date);
+      item.appendChild(detail);
+      timeline.appendChild(item);
+    });
+  }
+
+  content.appendChild(timeline);
 
   panel.hidden = false;
   panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
