@@ -1905,9 +1905,20 @@ const pictureDefaults = {
   galleryTwo: "smp-screenshot-2 2.jpeg"
 };
 
+function pictureFieldSuffix(key) {
+  if (key === "galleryOne") return "gallery-one";
+  if (key === "galleryTwo") return "gallery-two";
+  return key;
+}
+
 function updatePicturePreview(key) {
-  const input = document.getElementById("picture-" + key);
-  const preview = document.getElementById("picture-preview-" + key);
+  const suffix = pictureFieldSuffix(key);
+  const input = document.getElementById("picture-" + suffix);
+  const preview = document.getElementById("picture-preview-" + suffix);
+  if (!input || !preview) {
+    console.error("Picture Manager field or preview is missing:", key);
+    return;
+  }
   const value = input.value.trim();
   if (!value || !isSafeKingdomImage(value)) {
     preview.removeAttribute("src");
@@ -1950,11 +1961,14 @@ async function loadPictureManager() {
   }
 }
 
-["reigm","zephyrial","endoria","security","gallery-one","gallery-two"].forEach(function(key) {
-  const normalized = key === "gallery-one" ? "galleryOne" : key === "gallery-two" ? "galleryTwo" : key;
-  document.getElementById("picture-" + normalized).addEventListener("input", function() {
-    updatePicturePreview(normalized);
-  });
+["reigm","zephyrial","endoria","security","gallery-one","gallery-two"].forEach(function(fieldSuffix) {
+  const normalized = fieldSuffix === "gallery-one" ? "galleryOne" : fieldSuffix === "gallery-two" ? "galleryTwo" : fieldSuffix;
+  const input = document.getElementById("picture-" + fieldSuffix);
+  if (input) {
+    input.addEventListener("input", function() {
+      updatePicturePreview(normalized);
+    });
+  }
 });
 
 document.getElementById("load-picture-content").addEventListener("click", loadPictureManager);
