@@ -86,8 +86,9 @@ async function saveMemberProfile(user) {
   if (!profile.exists) {
     await profileRef.set({
       email: user.email,
-      createdAt:
-        firebase.firestore.FieldValue.serverTimestamp()
+      emailVerified: user.emailVerified === true,
+      createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+      lastSignInAt: firebase.firestore.FieldValue.serverTimestamp()
     });
 
     console.log("Member profile created!");
@@ -113,8 +114,9 @@ async function updateMemberLastSignIn(user) {
 
   if (profile.exists) {
     await profileRef.update({
-      lastProfileUpdate:
-        firebase.firestore.FieldValue.serverTimestamp()
+      email: user.email,
+      emailVerified: user.emailVerified === true,
+      lastSignInAt: firebase.firestore.FieldValue.serverTimestamp()
     });
   }
 }
