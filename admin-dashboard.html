@@ -1255,8 +1255,9 @@ async function loadMemberAccounts() {
 
       memberAccountsData.push({
         email: data.email || "Email unavailable",
+        emailVerified: data.emailVerified === true,
         createdAt: data.createdAt || null,
-        lastSignIn: data.lastProfileUpdate || null
+        lastSignIn: data.lastSignInAt || data.lastProfileUpdate || null
       });
     });
 
@@ -1325,7 +1326,9 @@ function displayMemberAccounts() {
 
     const badge = document.createElement("span");
     badge.className = "member-account-badge";
-    badge.textContent = "Verified member profile";
+    badge.textContent = account.emailVerified
+      ? "Email verified"
+      : "Verification status not recorded";
 
     item.appendChild(badge);
     item.appendChild(heading);
