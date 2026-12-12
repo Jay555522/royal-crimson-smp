@@ -32,10 +32,10 @@
 
   <section class="hero" style="min-height:340px">
     <div class="hero-content">
-      <p class="eyebrow">OFFICIAL KINGDOM PROFILE</p>
-      <h1>Endoria</h1>
-      <p class="hero-subtitle">Realm of the Ender King</p>
-      <p class="hero-copy">
+      <p class="eyebrow" id="endoria-public-eyebrow">OFFICIAL KINGDOM PROFILE</p>
+      <h1 id="endoria-public-title">Endoria</h1>
+      <p class="hero-subtitle" id="endoria-public-motto">Realm of the Ender King</p>
+      <p class="hero-copy" id="endoria-public-hero-copy">
         A kingdom shaped by security, opportunity, community,
         and the chance to build a future.
       </p>
@@ -47,7 +47,7 @@
 
   <section class="section">
     <figure class="flag-display">
-      <img src="endoria-official-flag 2.jpeg" alt="Official Endoria flag">
+      <img id="endoria-public-flag" src="endoria-official-flag 2.jpeg" alt="Official Endoria flag">
       <figcaption>Official Flag of Endoria</figcaption>
     </figure>
   </section>
@@ -284,5 +284,21 @@
 </footer>
 
 <script src="script.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase-auth.js"></script>
+<script>
+(async function(){try{
+await window.firebaseDbReady;const snap=await firebase.firestore().collection("websiteContent").doc("endoria").get();if(!snap.exists)return;const d=snap.data();
+const set=(el,v)=>{if(el&&typeof v==="string")el.textContent=v;};
+set(document.getElementById("endoria-public-eyebrow"),d.eyebrow);set(document.getElementById("endoria-public-title"),d.title);set(document.getElementById("endoria-public-motto"),d.motto);set(document.getElementById("endoria-public-hero-copy"),d.heroCopy);
+if(typeof d.flagUrl==="string"&&/^(https:\/\/[^\s]+|\/?[a-zA-Z0-9._~!()*+,;=:@% -]+(?:\/[a-zA-Z0-9._~!()*+,;=:@% -]+)*)$/.test(d.flagUrl)){const flag=document.getElementById("endoria-public-flag");if(flag)flag.src=d.flagUrl;}
+const sections=document.querySelectorAll("main > .section");
+function cards(index,value){const s=sections[index];if(!s||!value)return;const h=s.querySelector(".section-heading");if(h){set(h.querySelector(".eyebrow"),value.eyebrow);set(h.querySelector(".section-title"),value.title);set(h.querySelector("p:not(.eyebrow)"),value.intro);}if(Array.isArray(value.cards))s.querySelectorAll(".rules-grid .rule").forEach((c,i)=>{if(value.cards[i]){set(c.querySelector("h3"),value.cards[i].heading);set(c.querySelector("p"),value.cards[i].description);}});}
+cards(1,d.identity);cards(2,d.leadership);cards(3,d.army);
+const w=sections[4];if(w&&d.war){const h=w.querySelector(".section-heading");if(h){set(h.querySelector(".eyebrow"),d.war.eyebrow);set(h.querySelector(".section-title"),d.war.title);set(h.querySelector("p:not(.eyebrow)"),d.war.intro);}set(w.querySelector(".rule h3"),d.war.heading);w.querySelectorAll(".rule p").forEach((p,i)=>set(p,(d.war.paragraphs||[])[i]));}
+const f=sections[5];if(f&&d.future){const h=f.querySelector(".section-heading");if(h){set(h.querySelector(".eyebrow"),d.future.eyebrow);set(h.querySelector(".section-title"),d.future.title);set(h.querySelector("p:not(.eyebrow)"),d.future.description);}}
+}catch(e){console.error("Public Endoria content load error:",e);}})();
+</script>
 </body>
 </html>
