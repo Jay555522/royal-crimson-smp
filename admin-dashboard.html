@@ -480,6 +480,17 @@ footer strong {
     font-size: 23px;
   }
 }
+
+.dashboard-editor-section { display: none !important; }
+.editor-mode .dashboard-editor-section:not([hidden]) { display: block !important; }
+.editor-mode nav, .editor-mode footer { display: none !important; }
+.editor-mode header { padding-bottom: 18px; }
+.editor-back-link {
+  display: inline-block; margin: 0 0 18px; padding: 10px 16px;
+  color: var(--light-gold); border: 1px solid var(--gold);
+  border-radius: 8px; text-decoration: none; font-weight: 700;
+}
+.editor-back-link:hover { background: rgba(200,164,91,.14); }
 </style>
 </head>
 
@@ -551,18 +562,18 @@ footer strong {
     <h2>👑 Website Management</h2>
     <p>Choose an editor below to manage the public Royal Crimson SMP website. Your existing editors and saved content remain in place.</p>
     <div class="management-grid">
-      <a class="management-card" href="#homepage-management"><span>🏠</span><strong>Homepage Editor</strong><small>Welcome, About, and Joining sections</small></a>
-      <a class="management-card" href="#reigm-management"><span>👑</span><strong>Reigm Empire Editor</strong><small>Kingdom information and history</small></a>
-      <a class="management-card" href="#zephyrial-management"><span>☀️</span><strong>Zephyrial Editor</strong><small>Empire profile and story</small></a>
-      <a class="management-card" href="#endoria-management"><span>🟣</span><strong>Endoria Editor</strong><small>Kingdom information and history</small></a>
-      <a class="management-card" href="#security-team-management"><span>🛡️</span><strong>Security Team Editor</strong><small>Team profile and purpose</small></a>
-      <a class="management-card" href="#picture-management"><span>🖼️</span><strong>Picture Manager</strong><small>Flags, banner, and gallery images</small></a>
-      <a class="management-card" href="#social-links-management"><span>🔗</span><strong>Social Links Editor</strong><small>Community and support links</small></a>
-      <a class="management-card" href="#news-management"><span>📰</span><strong>News & Updates Editor</strong><small>Publish and manage website news</small></a>
+      <a class="management-card" href="website-editor.html?editor=homepage"><span>🏠</span><strong>Homepage Editor</strong><small>Welcome, About, and Joining sections</small></a>
+      <a class="management-card" href="website-editor.html?editor=reigm"><span>👑</span><strong>Reigm Empire Editor</strong><small>Kingdom information and history</small></a>
+      <a class="management-card" href="website-editor.html?editor=zephyrial"><span>☀️</span><strong>Zephyrial Editor</strong><small>Empire profile and story</small></a>
+      <a class="management-card" href="website-editor.html?editor=endoria"><span>🟣</span><strong>Endoria Editor</strong><small>Kingdom information and history</small></a>
+      <a class="management-card" href="website-editor.html?editor=security"><span>🛡️</span><strong>Security Team Editor</strong><small>Team profile and purpose</small></a>
+      <a class="management-card" href="website-editor.html?editor=pictures"><span>🖼️</span><strong>Picture Manager</strong><small>Flags, banner, and gallery images</small></a>
+      <a class="management-card" href="website-editor.html?editor=social"><span>🔗</span><strong>Social Links Editor</strong><small>Community and support links</small></a>
+      <a class="management-card" href="website-editor.html?editor=news"><span>📰</span><strong>News & Updates Editor</strong><small>Publish and manage website news</small></a>
     </div>
   </section>
 
-  <section class="panel" id="homepage-management">
+  <section class="panel dashboard-editor-section" id="homepage-management">
     <h2>📝 Homepage Management</h2>
     <p>Edit the homepage welcome, About, and Joining sections. Changes are saved to Firebase and shown to website visitors.</p>
 
@@ -606,7 +617,7 @@ footer strong {
   </section>
 
   
-  <section class="panel" id="reigm-management">
+  <section class="panel dashboard-editor-section" id="reigm-management">
     <h2>👑 Reigm Empire Management</h2>
     <p>Edit the Reigm Empire profile below. All 13 information sections can be changed, including their headings and descriptions. Changes are saved to Firebase and appear on the public Reigm page after it is refreshed.</p>
     <label for="reigm-title">Kingdom name</label>
@@ -624,7 +635,7 @@ footer strong {
   </section>
 
   
-  <section class="panel" id="zephyrial-management">
+  <section class="panel dashboard-editor-section" id="zephyrial-management">
     <h2>☀️ Zephyrial Empire Management</h2>
     <p>Edit the Zephyrial Empire profile, flag, identity cards, Great War information, Festival of Two Crowns, and future section. Changes are saved to Firebase and appear on the public Zephyrial page after it is refreshed.</p>
     <h3>Empire introduction</h3>
@@ -679,7 +690,7 @@ footer strong {
     <p id="zephyrial-editor-status" role="status" aria-live="polite">Loading Zephyrial Empire content...</p>
   </section>
 
-  <section class="panel" id="endoria-management">
+  <section class="panel dashboard-editor-section" id="endoria-management">
 <h2>🟣 Endoria Empire Management</h2><p>Edit the public Endoria page. Changes are saved to Firebase.</p>
 <h3>Kingdom Introduction</h3>
 <label>Small heading<input id="endoria-eyebrow"></label><label>Kingdom name<input id="endoria-title"></label><label>Subtitle<input id="endoria-motto"></label><label>Introduction<textarea id="endoria-hero-copy"></textarea></label><label>Official flag image URL or path<input id="endoria-flag-url"></label>
@@ -689,7 +700,7 @@ footer strong {
 <button type="button" id="load-endoria-content">Reload Saved Endoria Content</button><button type="button" id="save-endoria-content">Save Endoria Changes</button><p id="endoria-editor-status" role="status" aria-live="polite">Loading Endoria content...</p>
 </section>
 
-  <section class="panel" id="security-team-management">
+  <section class="panel dashboard-editor-section" id="security-team-management">
     <h2>🛡️ Royal SMP Security Team Management</h2>
     <p>Edit the public Security Team profile, banner, purpose, leadership, official symbol, and commitment. Changes are saved to Firebase and appear on the public page after it is refreshed.</p>
     <h3>Team Introduction</h3>
@@ -806,7 +817,7 @@ footer strong {
     <p id="announcement-status" role="status" aria-live="polite"></p>
   </section>
 
-  <section class="panel" id="social-links-management">
+  <section class="panel dashboard-editor-section" id="social-links-management">
     <h2>🔗 Social Media & Support Links</h2>
     <p>Update the official links shown on the public homepage. Enter complete HTTPS addresses.</p>
 
@@ -840,7 +851,7 @@ footer strong {
     <p id="social-links-status" role="status" aria-live="polite">Loading saved links...</p>
   </section>
 
-  <section class="panel" id="news-management">
+  <section class="panel dashboard-editor-section" id="news-management">
     <h2>📰 News & Website Updates Editor</h2>
     <p>Publish public updates that appear in the Latest News section on the homepage. These are separate from member-only announcements.</p>
     <label for="website-news-category">Update category</label>
@@ -860,7 +871,7 @@ footer strong {
     <div id="website-news-admin-list"><p>Loading updates...</p></div>
   </section>
 
-  <section class="panel" id="picture-management">
+  <section class="panel dashboard-editor-section" id="picture-management">
     <h2>🖼️ Website Picture Manager</h2>
     <p>Update the pictures shown on the homepage and kingdom pages. Use a direct HTTPS image link or an image filename already stored in the website's Images folder. Changes are saved to Firebase; no image uploads or paid storage are required.</p>
 
