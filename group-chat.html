@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="Royal Crimson SMP official member group chat.">
+<meta name="description" content="Discover the Royal Crimson SMP community group chat. Visitors can learn about the chat, while verified members sign in to participate.">
 <title>Royal Community Chat | Royal Crimson SMP</title>
 
 <style>
@@ -89,6 +89,43 @@ h2 {
   text-align: center;
   color: var(--muted);
 }
+
+.public-intro {
+  max-width: 850px;
+  margin: 30px auto 18px;
+  padding: 28px 24px;
+  text-align: center;
+  background: linear-gradient(135deg, #351321, #64152c);
+  border: 1px solid var(--gold);
+  border-radius: 12px;
+}
+
+.public-intro h2 {
+  color: var(--light-gold);
+  border: 0;
+  padding: 0;
+  margin-bottom: 10px;
+}
+
+.public-intro p {
+  color: var(--muted);
+  max-width: 680px;
+  margin: 10px auto;
+}
+
+.landing-link {
+  display: inline-block;
+  margin-top: 12px;
+  padding: 11px 20px;
+  background: var(--crimson);
+  color: white;
+  border: 1px solid var(--gold);
+  border-radius: 7px;
+  text-decoration: none;
+  font-weight: bold;
+}
+
+.landing-link:hover { background: #c02b4e; }
 
 #access-status {
   max-width: 650px;
@@ -254,16 +291,23 @@ footer strong { color: #f2c66f; }
   <p>Royal Community Chat</p>
 </header>
 
+<nav id="chat-nav">
+  <a href="index.html">Home</a>
+  <a href="community-hub.html">Community Hub</a>
+  <a href="member-login.html">Member Login</a>
+</nav>
+
+<section class="public-intro">
+  <h2>💬 Welcome to the Royal Community Chat</h2>
+  <p>Our group chat is a place for verified Royal Crimson SMP members to talk, share updates, and stay connected.</p>
+  <p>Visitors can learn about the chat here. Reading messages and participating are reserved for signed-in, email-verified members.</p>
+  <a class="landing-link" href="member-login.html">Member Login / Sign Up</a>
+</section>
+
 <div id="access-status" role="status">
   <h2>Checking Member Access...</h2>
   <p>Please wait while we verify your account.</p>
 </div>
-
-<nav id="chat-nav" hidden>
-  <a href="index.html">Home</a>
-  <a href="member-dashboard.html">Member Dashboard</a>
-  <a href="community-hub.html">Community Hub</a>
-</nav>
 
 <main id="chat-content" hidden>
   <section class="panel">
@@ -360,21 +404,20 @@ function showChat() {
   chatFooter.hidden = false;
 }
 
-function redirectToLogin(message) {
-  accessStatus.innerHTML = "";
+function showMemberLoginNotice(message) {
+  accessStatus.replaceChildren();
 
   const heading = document.createElement("h2");
   const paragraph = document.createElement("p");
+  const link = document.createElement("a");
 
   heading.textContent = "Member Access Required";
   paragraph.textContent = message;
+  link.href = "member-login.html";
+  link.className = "landing-link";
+  link.textContent = "Go to Member Login / Sign Up";
 
-  accessStatus.appendChild(heading);
-  accessStatus.appendChild(paragraph);
-
-  setTimeout(function() {
-    window.location.replace("member-login.html");
-  }, 1800);
+  accessStatus.append(heading, paragraph, link);
 }
 
 function formatTime(timestamp) {
@@ -544,7 +587,7 @@ messageForm.addEventListener("submit", async function(event) {
 
 auth.onAuthStateChanged(async function(user) {
   if (!user) {
-    redirectToLogin("Please sign in to access the group chat.");
+    showMemberLoginNotice("Sign in with a verified member account to read and participate in the group chat.");
     return;
   }
 
@@ -555,7 +598,7 @@ auth.onAuthStateChanged(async function(user) {
 
     if (!verifiedUser || !verifiedUser.emailVerified) {
       await auth.signOut();
-      redirectToLogin(
+      showMemberLoginNotice(
         "Please verify your email before entering the group chat."
       );
       return;
@@ -572,11 +615,10 @@ auth.onAuthStateChanged(async function(user) {
   } catch (error) {
     console.error("Chat access error:", error);
 
-    accessStatus.textContent =
-      "We couldn't verify your account. Please sign in again.";
-
     await auth.signOut();
-    window.location.replace("member-login.html");
+    showMemberLoginNotice(
+      "We couldn't verify your account. Please sign in again."
+    );
   }
 });
 
