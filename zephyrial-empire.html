@@ -32,10 +32,10 @@
 
   <section class="hero" style="min-height:340px">
     <div class="hero-content">
-      <p class="eyebrow">OFFICIAL EMPIRE PROFILE</p>
-      <h1>Zephyrial Empire</h1>
-      <p class="hero-subtitle">Land of Neutrality</p>
-      <p class="hero-copy">
+      <p class="eyebrow" id="zephyrial-public-eyebrow">OFFICIAL EMPIRE PROFILE</p>
+      <h1 id="zephyrial-public-title">Zephyrial Empire</h1>
+      <p class="hero-subtitle" id="zephyrial-public-motto">Land of Neutrality</p>
+      <p class="hero-copy" id="zephyrial-public-hero-copy">
         An empire built around friendship and working together.
         Founded by King Jack, Zephyrial is part of the history
         and future of the Royal Crimson SMP.
@@ -49,6 +49,7 @@
   <section class="section">
     <figure class="flag-display">
       <img
+        id="zephyrial-public-flag"
         src="77C5F3F1-02F2-4909-9609-2E83E7E13FF4.png"
         alt="Official Zephyrial Empire flag, a white banner with a golden-yellow sun">
       <figcaption>Official Flag of the Zephyrial Empire</figcaption>
@@ -245,5 +246,94 @@
 </footer>
 
 <script src="script.js"></script>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase-auth.js"></script>
+<script>
+(async function loadPublicZephyrialContent() {
+  try {
+    await window.firebaseDbReady;
+    const snapshot = await firebase.firestore().collection("websiteContent").doc("zephyrial-empire").get();
+    if (!snapshot.exists) return;
+    const data = snapshot.data();
+    const setText = (selector, value) => {
+      const element = document.querySelector(selector);
+      if (element && typeof value === "string") element.textContent = value;
+    };
+    setText("#zephyrial-public-eyebrow", data.eyebrow);
+    setText("#zephyrial-public-title", data.title);
+    setText("#zephyrial-public-motto", data.motto);
+    setText("#zephyrial-public-hero-copy", data.heroCopy);
+    if (typeof data.flagUrl === "string" &&
+        /^(https?:\/\/[^\s]+|\/?[a-zA-Z0-9._~!()*+,;=:@% -]+(?:\/[a-zA-Z0-9._~!()*+,;=:@% -]*)*)$/.test(data.flagUrl) &&
+        !/^\s*javascript:/i.test(data.flagUrl)) {
+      const flag = document.getElementById("zephyrial-public-flag");
+      if (flag) flag.src = data.flagUrl;
+    }
+
+    const sections = document.querySelectorAll("main > .section");
+    function updateSection(sectionIndex, content, cardKey) {
+      const section = sections[sectionIndex];
+      if (!section || !content) return;
+      const heading = section.querySelector(".section-heading");
+      if (heading) {
+        const eyebrow = heading.querySelector(".eyebrow");
+        const title = heading.querySelector(".section-title");
+        const intro = heading.querySelector("p:not(.eyebrow)");
+        if (eyebrow && typeof content.eyebrow === "string") eyebrow.textContent = content.eyebrow;
+        if (title && typeof content.title === "string") title.textContent = content.title;
+        if (intro && typeof content.intro === "string") intro.textContent = content.intro;
+      }
+      if (Array.isArray(content[cardKey])) {
+        const cards = section.querySelectorAll(".rules-grid .rule");
+        content[cardKey].slice(0, cards.length).forEach(function(card, index) {
+          if (!card) return;
+          const cardTitle = cards[index].querySelector("h3");
+          const cardText = cards[index].querySelector("p");
+          if (cardTitle && typeof card.heading === "string") cardTitle.textContent = card.heading;
+          if (cardText && typeof card.description === "string") cardText.textContent = card.description;
+        });
+      }
+    }
+    updateSection(1, data.identity, "cards");
+    updateSection(2, data.war, "cards");
+
+    const festivalSection = sections[3];
+    if (festivalSection && data.festival) {
+      const festivalHeading = festivalSection.querySelector(".section-heading");
+      if (festivalHeading) {
+        const eyebrow = festivalHeading.querySelector(".eyebrow");
+        const title = festivalHeading.querySelector(".section-title");
+        if (eyebrow && typeof data.festival.eyebrow === "string") eyebrow.textContent = data.festival.eyebrow;
+        if (title && typeof data.festival.title === "string") title.textContent = data.festival.title;
+      }
+      const cardHeading = festivalSection.querySelector(".rule h3");
+      if (cardHeading && typeof data.festival.heading === "string") cardHeading.textContent = data.festival.heading;
+      const paragraphs = festivalSection.querySelectorAll(".rule p");
+      if (Array.isArray(data.festival.paragraphs)) {
+        data.festival.paragraphs.slice(0, paragraphs.length).forEach(function(value, index) {
+          if (typeof value === "string") paragraphs[index].textContent = value;
+        });
+      }
+    }
+
+    const futureSection = sections[4];
+    if (futureSection && data.future) {
+      const heading = futureSection.querySelector(".section-heading");
+      if (heading) {
+        const eyebrow = heading.querySelector(".eyebrow");
+        const title = heading.querySelector(".section-title");
+        const description = heading.querySelector("p:not(.eyebrow)");
+        if (eyebrow && typeof data.future.eyebrow === "string") eyebrow.textContent = data.future.eyebrow;
+        if (title && typeof data.future.title === "string") title.textContent = data.future.title;
+        if (description && typeof data.future.description === "string") description.textContent = data.future.description;
+      }
+    }
+  } catch (error) {
+    console.error("Public Zephyrial content load error:", error);
+  }
+})();
+</script>
 </body>
 </html>
