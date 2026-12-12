@@ -404,6 +404,7 @@ footer strong {
   <a href="#reigm-management">Reigm Editor</a>
   <a href="#zephyrial-management">Zephyrial Editor</a>
   <a href="#endoria-management">Endoria Editor</a>
+  <a href="#security-team-management">Security Team Editor</a>
   <a href="#announcements">Announcements</a>
   <a href="#community-chat">Group Chat</a>
   <a href="#kingdoms">Kingdoms</a>
@@ -581,6 +582,62 @@ footer strong {
 <h3>The Future of Endoria</h3><label>Small heading<input id="endoria-future-eyebrow"></label><label>Section title<input id="endoria-future-title"></label><label>Description<textarea id="endoria-future-description"></textarea></label>
 <button type="button" id="load-endoria-content">Reload Saved Endoria Content</button><button type="button" id="save-endoria-content">Save Endoria Changes</button><p id="endoria-editor-status" role="status" aria-live="polite">Loading Endoria content...</p>
 </section>
+
+  <section class="panel" id="security-team-management">
+    <h2>🛡️ Royal SMP Security Team Management</h2>
+    <p>Edit the public Security Team profile, banner, purpose, leadership, official symbol, and commitment. Changes are saved to Firebase and appear on the public page after it is refreshed.</p>
+    <h3>Team Introduction</h3>
+    <label for="security-eyebrow">Small heading above the team name</label>
+    <input id="security-eyebrow" type="text" maxlength="120">
+    <label for="security-title">Team name</label>
+    <input id="security-title" type="text" maxlength="120">
+    <label for="security-motto">Subtitle</label>
+    <input id="security-motto" type="text" maxlength="180">
+    <label for="security-hero-copy">Introduction</label>
+    <textarea id="security-hero-copy" maxlength="1600"></textarea>
+    <label for="security-banner-url">Official banner image URL or path</label>
+    <input id="security-banner-url" type="text" maxlength="1000" placeholder="https://... or image filename">
+
+    <h3>Our Purpose</h3>
+    <label for="security-about-eyebrow">Small heading</label>
+    <input id="security-about-eyebrow" type="text" maxlength="120">
+    <label for="security-about-title">Section title</label>
+    <input id="security-about-title" type="text" maxlength="180">
+    <label for="security-about-intro">Introduction paragraph</label>
+    <textarea id="security-about-intro" maxlength="1600"></textarea>
+    <div id="security-purpose-fields"></div>
+
+    <h3>Team Leadership</h3>
+    <label for="security-leadership-eyebrow">Small heading</label>
+    <input id="security-leadership-eyebrow" type="text" maxlength="120">
+    <label for="security-leadership-title">Section title</label>
+    <input id="security-leadership-title" type="text" maxlength="180">
+    <label for="security-leader-name">Leader name / heading</label>
+    <input id="security-leader-name" type="text" maxlength="160">
+    <label for="security-leader-description">Leader description</label>
+    <textarea id="security-leader-description" maxlength="1600"></textarea>
+
+    <h3>Official Symbol</h3>
+    <label for="security-symbol-eyebrow">Small heading</label>
+    <input id="security-symbol-eyebrow" type="text" maxlength="120">
+    <label for="security-symbol-title">Section title</label>
+    <input id="security-symbol-title" type="text" maxlength="180">
+    <label for="security-symbol-description">Description</label>
+    <textarea id="security-symbol-description" maxlength="1600"></textarea>
+
+    <h3>Our Commitment</h3>
+    <label for="security-commitment-eyebrow">Small heading</label>
+    <input id="security-commitment-eyebrow" type="text" maxlength="120">
+    <label for="security-commitment-title">Section title</label>
+    <input id="security-commitment-title" type="text" maxlength="180">
+    <label for="security-commitment-description">Description</label>
+    <textarea id="security-commitment-description" maxlength="1600"></textarea>
+
+    <button id="load-security-content" type="button">Reload Saved Security Team Content</button>
+    <button id="save-security-content" type="button">Save Security Team Changes</button>
+    <p id="security-editor-status" role="status" aria-live="polite">Loading Security Team content...</p>
+  </section>
+
   <section class="panel" id="members">
     <h2>👥 Member Accounts</h2>
     <p>
@@ -751,6 +808,7 @@ auth.onAuthStateChanged(async function(user) {
       loadReigmEditor();
       loadZephyrialEditor();
       loadEndoriaEditor();
+      loadSecurityEditor();
 
     } else {
       document.getElementById("access-message").textContent =
@@ -808,6 +866,196 @@ content.updatedAt=firebase.firestore.FieldValue.serverTimestamp();await window.f
 }catch(e){console.error("Endoria save error:",e);status.textContent="Unable to save Endoria changes. Please check your connection and try again.";}finally{button.disabled=false;}
 });
 buildEndoriaEditorFields();
+
+
+ 
+// ROYAL SMP SECURITY TEAM EDITOR
+const securityDefaults = {
+  eyebrow: "OFFICIAL GROUP PROFILE",
+  title: "Royal SMP Security Team",
+  motto: "Protecting Peace Across the Server",
+  heroCopy: "A team created after the Great War to help prevent conflicts between castles and protect the Royal Crimson SMP community.",
+  bannerUrl: "royal-smp-security-team-banner 2.jpeg",
+  about: {
+    eyebrow: "OUR PURPOSE",
+    title: "About the Security Team",
+    intro: "The Royal SMP Security Team exists to help keep the server peaceful and protect the community from conflicts between kingdoms.",
+    cards: [
+      {heading:"Creation",description:"The Security Team was created after the Great War."},
+      {heading:"Main Mission",description:"Its purpose is to help prevent wars and conflicts between castles and kingdoms."},
+      {heading:"Server Protection",description:"The team works to protect the Royal Crimson SMP community and support peace across the server."},
+      {heading:"Headquarters",description:"The Royal SMP Security Team is based at spawn."}
+    ]
+  },
+  leadership: {
+    eyebrow: "COMMAND",
+    title: "Team Leadership",
+    name: "Leader Jayme",
+    description: "Jayme leads the Royal SMP Security Team and oversees its role in helping protect peace throughout the server."
+  },
+  symbol: {
+    eyebrow: "OFFICIAL SYMBOL",
+    title: "The Security Team Banner",
+    description: "The official banner has a white-to-pink-to-red gradient with a golden-orange sun emblem. The symbol represents royalty."
+  },
+  commitment: {
+    eyebrow: "OUR COMMITMENT",
+    title: "A More Peaceful Server",
+    description: "The Royal SMP Security Team was established so that the kingdoms and castles of the Royal Crimson SMP can share a server without repeating the conflicts of the past."
+  }
+};
+
+function buildSecurityPurposeFields() {
+  const host = document.getElementById("security-purpose-fields");
+  host.innerHTML = "";
+  securityDefaults.about.cards.forEach(function(card, index) {
+    const wrapper = document.createElement("div");
+    wrapper.className = "announcement-item";
+    const headingLabel = document.createElement("label");
+    headingLabel.textContent = "Purpose card " + (index + 1) + " heading";
+    headingLabel.htmlFor = "security-purpose-heading-" + index;
+    const heading = document.createElement("input");
+    heading.id = headingLabel.htmlFor;
+    heading.type = "text";
+    heading.maxLength = 160;
+    const descriptionLabel = document.createElement("label");
+    descriptionLabel.textContent = "Purpose card " + (index + 1) + " description";
+    descriptionLabel.htmlFor = "security-purpose-description-" + index;
+    const description = document.createElement("textarea");
+    description.id = descriptionLabel.htmlFor;
+    description.maxLength = 2000;
+    wrapper.append(headingLabel, heading, descriptionLabel, description);
+    host.appendChild(wrapper);
+  });
+}
+
+function securitySet(id, value) {
+  const field = document.getElementById(id);
+  if (field) field.value = typeof value === "string" ? value : "";
+}
+function securityRead(id) {
+  return document.getElementById(id).value.trim();
+}
+
+async function loadSecurityEditor() {
+  const status = document.getElementById("security-editor-status");
+  status.textContent = "Loading saved Security Team content...";
+  try {
+    await window.firebaseDbReady;
+    const snapshot = await firebase.firestore().collection("websiteContent").doc("security-team").get();
+    const data = snapshot.exists ? snapshot.data() : {};
+    ["eyebrow","title","motto","heroCopy","bannerUrl"].forEach(function(key) {
+      const id = "security-" + ({heroCopy:"hero-copy",bannerUrl:"banner-url"}[key] || key);
+      securitySet(id, data[key] || securityDefaults[key]);
+    });
+    const about = data.about || securityDefaults.about;
+    ["eyebrow","title","intro"].forEach(key => securitySet("security-about-" + key, about[key] || securityDefaults.about[key]));
+    securityDefaults.about.cards.forEach(function(fallback, index) {
+      const card = (about.cards || [])[index] || fallback;
+      securitySet("security-purpose-heading-" + index, card.heading || fallback.heading);
+      securitySet("security-purpose-description-" + index, card.description || fallback.description);
+    });
+    ["leadership","symbol","commitment"].forEach(function(group) {
+      const value = data[group] || securityDefaults[group];
+      ["eyebrow","title"].forEach(key => securitySet("security-" + group + "-" + key, value[key] || securityDefaults[group][key]));
+      if (group === "leadership") {
+        securitySet("security-leader-name", value.name || securityDefaults.leadership.name);
+        securitySet("security-leader-description", value.description || securityDefaults.leadership.description);
+      } else {
+        securitySet("security-" + group + "-description", value.description || securityDefaults[group].description);
+      }
+    });
+    status.textContent = snapshot.exists
+      ? "Saved Security Team content loaded."
+      : "Current Security Team wording loaded. You can edit any field and save when ready.";
+  } catch (error) {
+    console.error("Security Team content load error:", error);
+    status.textContent = "Unable to load Security Team content. Check the Firebase connection and rules.";
+  }
+}
+
+document.getElementById("load-security-content").addEventListener("click", loadSecurityEditor);
+document.getElementById("save-security-content").addEventListener("click", async function() {
+  const status = document.getElementById("security-editor-status");
+  const button = document.getElementById("save-security-content");
+  const user = auth.currentUser;
+  if (!user) {
+    status.textContent = "Please sign in again before saving.";
+    return;
+  }
+  button.disabled = true;
+  status.textContent = "Checking administrator permissions...";
+  try {
+    const token = await user.getIdTokenResult();
+    if (token.claims.admin !== true || !user.emailVerified) {
+      status.textContent = "Verified administrator access is required.";
+      return;
+    }
+    const bannerUrl = securityRead("security-banner-url");
+    if (!isSafeKingdomImage(bannerUrl)) {
+      status.textContent = "Please use a valid https image URL or relative image path for the banner.";
+      return;
+    }
+    const content = {
+      eyebrow: securityRead("security-eyebrow"),
+      title: securityRead("security-title"),
+      motto: securityRead("security-motto"),
+      heroCopy: securityRead("security-hero-copy"),
+      bannerUrl: bannerUrl,
+      about: {
+        eyebrow: securityRead("security-about-eyebrow"),
+        title: securityRead("security-about-title"),
+        intro: securityRead("security-about-intro"),
+        cards: securityDefaults.about.cards.map(function(card, index) {
+          return {
+            heading: securityRead("security-purpose-heading-" + index),
+            description: securityRead("security-purpose-description-" + index)
+          };
+        })
+      },
+      leadership: {
+        eyebrow: securityRead("security-leadership-eyebrow"),
+        title: securityRead("security-leadership-title"),
+        name: securityRead("security-leader-name"),
+        description: securityRead("security-leader-description")
+      },
+      symbol: {
+        eyebrow: securityRead("security-symbol-eyebrow"),
+        title: securityRead("security-symbol-title"),
+        description: securityRead("security-symbol-description")
+      },
+      commitment: {
+        eyebrow: securityRead("security-commitment-eyebrow"),
+        title: securityRead("security-commitment-title"),
+        description: securityRead("security-commitment-description"),
+      },
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+    };
+    const required = [
+      content.eyebrow,content.title,content.motto,content.heroCopy,
+      content.about.eyebrow,content.about.title,content.about.intro,
+      ...content.about.cards.flatMap(card => [card.heading,card.description]),
+      content.leadership.eyebrow,content.leadership.title,content.leadership.name,content.leadership.description,
+      content.symbol.eyebrow,content.symbol.title,content.symbol.description,
+      content.commitment.eyebrow,content.commitment.title,content.commitment.description
+    ];
+    if (required.some(value => !value)) {
+      status.textContent = "Please complete every Security Team heading and description before saving.";
+      return;
+    }
+    await window.firebaseDbReady;
+    await firebase.firestore().collection("websiteContent").doc("security-team").set(content, {merge:true});
+    status.textContent = "Security Team changes saved! Refresh the public Security Team page to see them.";
+  } catch (error) {
+    console.error("Security Team content save error:", error);
+    status.textContent = "Unable to save Security Team changes. Please check your connection and try again.";
+  } finally {
+    button.disabled = false;
+  }
+});
+
+buildSecurityPurposeFields();
+
 
 // MEMBER ACCOUNT DATA
 let memberAccountsData = [];
