@@ -403,6 +403,7 @@ footer strong {
   <a href="#website-management">Website Editor</a>
   <a href="#reigm-management">Reigm Editor</a>
   <a href="#zephyrial-management">Zephyrial Editor</a>
+  <a href="#endoria-management">Endoria Editor</a>
   <a href="#announcements">Announcements</a>
   <a href="#community-chat">Group Chat</a>
   <a href="#kingdoms">Kingdoms</a>
@@ -571,6 +572,15 @@ footer strong {
     <p id="zephyrial-editor-status" role="status" aria-live="polite">Loading Zephyrial Empire content...</p>
   </section>
 
+  <section class="panel" id="endoria-management">
+<h2>🟣 Endoria Empire Management</h2><p>Edit the public Endoria page. Changes are saved to Firebase.</p>
+<h3>Kingdom Introduction</h3>
+<label>Small heading<input id="endoria-eyebrow"></label><label>Kingdom name<input id="endoria-title"></label><label>Subtitle<input id="endoria-motto"></label><label>Introduction<textarea id="endoria-hero-copy"></textarea></label><label>Official flag image URL or path<input id="endoria-flag-url"></label>
+<div id="endoria-editor-groups"></div>
+<h3>Endoria and the Great War</h3><label>Small heading<input id="endoria-war-eyebrow"></label><label>Section title<input id="endoria-war-title"></label><label>Introduction<textarea id="endoria-war-intro"></textarea></label><label>Story heading<input id="endoria-war-heading"></label><label>Paragraph 1<textarea id="endoria-war-paragraph-0"></textarea></label><label>Paragraph 2<textarea id="endoria-war-paragraph-1"></textarea></label>
+<h3>The Future of Endoria</h3><label>Small heading<input id="endoria-future-eyebrow"></label><label>Section title<input id="endoria-future-title"></label><label>Description<textarea id="endoria-future-description"></textarea></label>
+<button type="button" id="load-endoria-content">Reload Saved Endoria Content</button><button type="button" id="save-endoria-content">Save Endoria Changes</button><p id="endoria-editor-status" role="status" aria-live="polite">Loading Endoria content...</p>
+</section>
   <section class="panel" id="members">
     <h2>👥 Member Accounts</h2>
     <p>
@@ -740,6 +750,7 @@ auth.onAuthStateChanged(async function(user) {
       loadHomepageEditor();
       loadReigmEditor();
       loadZephyrialEditor();
+      loadEndoriaEditor();
 
     } else {
       document.getElementById("access-message").textContent =
@@ -753,6 +764,50 @@ auth.onAuthStateChanged(async function(user) {
   }
 });
 
+
+
+// ENDORIA EMPIRE EDITOR
+const endoriaDefaults={
+eyebrow:"OFFICIAL KINGDOM PROFILE",title:"Endoria",motto:"Realm of the Ender King",heroCopy:"A kingdom shaped by security, opportunity, community, and the chance to build a future.",flagUrl:"endoria-official-flag 2.jpeg",
+identity:{eyebrow:"THE KINGDOM",title:"Identity and Values",intro:"Endoria is one of the kingdoms of the Royal Crimson SMP. Its home is in the End, while its capital city is in the Overworld.",cards:[{heading:"Kingdom Name",description:"Endoria, also known as the Realm of the Ender King."},{heading:"Founded",description:"December 25, 1955."},{heading:"Founder",description:"King William."},{heading:"Kingdom Values",description:"Security, opportunity, community, and a chance to build."},{heading:"Territory",description:"The kingdom is located in the End, with its capital city in the Overworld."},{heading:"Official Military",description:"The Endorian Army protects and serves the kingdom."}]},
+leadership:{eyebrow:"THE CROWN",title:"Royal Leadership",intro:"Endoria's leadership has passed through generations and important moments in the kingdom's history.",cards:[{heading:"King William",description:"King William founded Endoria and was its original ruler."},{heading:"The Trusted Knight",description:"After the old king passed away, a trusted knight ruled the kingdom for one year."},{heading:"The Royal Bloodline",description:"After the knight's year of leadership, King William's son became king through the royal bloodline. His name has not yet been confirmed for this page."},{heading:"Kingdom Decisions",description:"Endoria's leaders vote together, with each leader having an equal vote."}]},
+army:{eyebrow:"DEFENDING ENDORIA",title:"The Endorian Army",intro:"The Endorian Army serves the kingdom and is part of its military structure.",cards:[{heading:"Military Organization",description:"Endoria maintains its own army to serve and protect the kingdom."},{heading:"Low-Rank Knights",description:"Low-rank Endorian knights wear diamond armor with purple trim."},{heading:"High-Rank Knights",description:"High-rank Endorian knights wear netherite armor with purple trim."}]},
+war:{eyebrow:"A KINGDOM'S HISTORY",title:"Endoria and the Great War",intro:"The Great War brought Endoria into conflict with the alliance of Reigm and Zephyrial. The conflict remains an important part of the SMP's shared history.",heading:"A Chapter in the Server's History",paragraphs:["Reigm and Zephyrial fought together against Endoria during the Great War. Both allied empires were eventually forced to retreat, and there was no winner.","The war changed relationships between the kingdoms and helped shape the history of the Royal Crimson SMP."]},
+future:{eyebrow:"THE FUTURE",title:"The Future of Endoria",description:"With its history, royal bloodline, military, and values, Endoria continues to be an important part of the Royal Crimson SMP."}
+};
+function buildEndoriaEditorFields(){
+const host=document.getElementById("endoria-editor-groups");host.innerHTML="";
+["identity","leadership","army"].forEach(group=>{const data=endoriaDefaults[group],section=document.createElement("div"),h=document.createElement("h3");h.textContent=data.title;section.appendChild(h);
+["eyebrow","title","intro"].forEach(key=>{const l=document.createElement("label");l.textContent=key==="eyebrow"?"Small heading":key==="title"?"Section title":"Introduction";const f=key==="intro"?document.createElement("textarea"):document.createElement("input");f.id="endoria-"+group+"-"+key;l.appendChild(f);section.appendChild(l);});
+data.cards.forEach((card,i)=>[["heading","Card "+(i+1)+" heading"],["description","Card "+(i+1)+" description"]].forEach(pair=>{const l=document.createElement("label");l.textContent=pair[1];const f=pair[0]==="description"?document.createElement("textarea"):document.createElement("input");f.id="endoria-"+group+"-"+pair[0]+"-"+i;l.appendChild(f);section.appendChild(l);}));host.appendChild(section);});
+}
+function endoriaSet(id,value){const el=document.getElementById(id);if(el)el.value=typeof value==="string"?value:"";}
+function endoriaRead(id){return document.getElementById(id).value.trim();}
+async function loadEndoriaEditor(){
+const status=document.getElementById("endoria-editor-status");status.textContent="Loading saved Endoria content...";
+try{await window.firebaseDbReady;const snap=await firebase.firestore().collection("websiteContent").doc("endoria").get(),data=snap.exists?snap.data():{};
+["eyebrow","title","motto","heroCopy","flagUrl"].forEach(k=>endoriaSet("endoria-"+({heroCopy:"hero-copy",flagUrl:"flag-url"}[k]||k),data[k]||endoriaDefaults[k]));
+["identity","leadership","army"].forEach(group=>{const value=data[group]||endoriaDefaults[group];["eyebrow","title","intro"].forEach(k=>endoriaSet("endoria-"+group+"-"+k,value[k]||endoriaDefaults[group][k]));endoriaDefaults[group].cards.forEach((fallback,i)=>{const card=(value.cards||[])[i]||fallback;endoriaSet("endoria-"+group+"-heading-"+i,card.heading||fallback.heading);endoriaSet("endoria-"+group+"-description-"+i,card.description||fallback.description);});});
+const w=data.war||endoriaDefaults.war;["eyebrow","title","intro","heading"].forEach(k=>endoriaSet("endoria-war-"+k,w[k]||endoriaDefaults.war[k]));endoriaDefaults.war.paragraphs.forEach((v,i)=>endoriaSet("endoria-war-paragraph-"+i,(w.paragraphs||[])[i]||v));
+const f=data.future||endoriaDefaults.future;["eyebrow","title","description"].forEach(k=>endoriaSet("endoria-future-"+k,f[k]||endoriaDefaults.future[k]));
+status.textContent=snap.exists?"Saved Endoria content loaded.":"Current Endoria wording loaded. You can edit any field and save when ready.";
+}catch(e){console.error("Endoria load error:",e);status.textContent="Unable to load Endoria content. Check Firebase connection and rules.";}
+}
+document.getElementById("load-endoria-content").addEventListener("click",loadEndoriaEditor);
+document.getElementById("save-endoria-content").addEventListener("click",async function(){
+const status=document.getElementById("endoria-editor-status"),button=document.getElementById("save-endoria-content"),user=auth.currentUser;if(!user){status.textContent="Please sign in again before saving.";return;}button.disabled=true;status.textContent="Checking administrator permissions...";
+try{const token=await user.getIdTokenResult();if(token.claims.admin!==true||!user.emailVerified){status.textContent="Verified administrator access is required.";return;}
+const flagUrl=endoriaRead("endoria-flag-url");if(!isSafeKingdomImage(flagUrl)){status.textContent="Please use a valid https image URL or relative image path for the flag.";return;}
+const content={eyebrow:endoriaRead("endoria-eyebrow"),title:endoriaRead("endoria-title"),motto:endoriaRead("endoria-motto"),heroCopy:endoriaRead("endoria-hero-copy"),flagUrl};
+["identity","leadership","army"].forEach(g=>{content[g]={eyebrow:endoriaRead("endoria-"+g+"-eyebrow"),title:endoriaRead("endoria-"+g+"-title"),intro:endoriaRead("endoria-"+g+"-intro"),cards:endoriaDefaults[g].cards.map((c,i)=>({heading:endoriaRead("endoria-"+g+"-heading-"+i),description:endoriaRead("endoria-"+g+"-description-"+i)}))};});
+content.war={eyebrow:endoriaRead("endoria-war-eyebrow"),title:endoriaRead("endoria-war-title"),intro:endoriaRead("endoria-war-intro"),heading:endoriaRead("endoria-war-heading"),paragraphs:[endoriaRead("endoria-war-paragraph-0"),endoriaRead("endoria-war-paragraph-1")]};
+content.future={eyebrow:endoriaRead("endoria-future-eyebrow"),title:endoriaRead("endoria-future-title"),description:endoriaRead("endoria-future-description")};
+const required=[content.eyebrow,content.title,content.motto,content.heroCopy,content.war.eyebrow,content.war.title,content.war.intro,content.war.heading,...content.war.paragraphs,content.future.eyebrow,content.future.title,content.future.description,...["identity","leadership","army"].flatMap(g=>[content[g].eyebrow,content[g].title,content[g].intro,...content[g].cards.flatMap(c=>[c.heading,c.description])])];
+if(required.some(v=>!v)){status.textContent="Please complete every Endoria heading and description before saving.";return;}
+content.updatedAt=firebase.firestore.FieldValue.serverTimestamp();await window.firebaseDbReady;await firebase.firestore().collection("websiteContent").doc("endoria").set(content,{merge:true});status.textContent="Endoria changes saved! Refresh the public Endoria page to see them.";
+}catch(e){console.error("Endoria save error:",e);status.textContent="Unable to save Endoria changes. Please check your connection and try again.";}finally{button.disabled=false;}
+});
+buildEndoriaEditorFields();
 
 // MEMBER ACCOUNT DATA
 let memberAccountsData = [];
