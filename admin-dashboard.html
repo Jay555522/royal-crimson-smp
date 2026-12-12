@@ -274,6 +274,33 @@ button:disabled {
   font-size: 0.82rem;
 }
 
+.member-account-details {
+  background: var(--panel-light);
+  border: 1px solid var(--light-gold);
+  border-radius: 10px;
+  padding: 18px;
+  margin: 16px 0;
+  overflow-wrap: anywhere;
+}
+
+.member-account-details[hidden] {
+  display: none;
+}
+
+.member-account-details h3 {
+  color: var(--light-gold);
+  margin-top: 0;
+}
+
+.member-account-details p {
+  line-height: 1.6;
+  margin: 7px 0;
+}
+
+.member-account-view-button {
+  margin: 10px 0 0;
+}
+
 .delete-button {
   background: #541020;
 }
@@ -741,6 +768,12 @@ footer strong {
     <p id="member-account-status" role="status" aria-live="polite">
       Loading verified member profiles...
     </p>
+
+    <div id="member-account-details" class="member-account-details" hidden aria-live="polite">
+      <h3>Member Account Details</h3>
+      <div id="member-account-details-content"></div>
+      <button type="button" id="close-member-account-details">Close Details</button>
+    </div>
 
     <div id="member-account-list">
       <p>Loading accounts...</p>
@@ -1254,6 +1287,7 @@ async function loadMemberAccounts() {
       const data = doc.data();
 
       memberAccountsData.push({
+        profileId: doc.id,
         email: data.email || "Email unavailable",
         emailVerified: data.emailVerified === true,
         createdAt: data.createdAt || null,
@@ -1267,6 +1301,7 @@ async function loadMemberAccounts() {
     document.getElementById("member-total").textContent =
       memberAccountsData.length;
 
+    closeMemberAccountDetails();
     displayMemberAccounts();
 
   } catch (error) {
@@ -1330,13 +1365,62 @@ function displayMemberAccounts() {
       ? "Email verified"
       : "Verification status not recorded";
 
+    const viewButton = document.createElement("button");
+    viewButton.type = "button";
+    viewButton.className = "member-account-view-button";
+    viewButton.textContent = "View Details";
+    viewButton.addEventListener("click", function() {
+      showMemberAccountDetails(account);
+    });
+
     item.appendChild(badge);
     item.appendChild(heading);
     item.appendChild(date);
     item.appendChild(lastSignIn);
+    item.appendChild(viewButton);
     list.appendChild(item);
   });
 }
+
+function formatMemberAccountDate(value) {
+  if (value && typeof value.toDate === "function") {
+    return value.toDate().toLocaleString();
+  }
+  return "Not recorded";
+}
+
+function showMemberAccountDetails(account) {
+  const panel = document.getElementById("member-account-details");
+  const content = document.getElementById("member-account-details-content");
+  content.innerHTML = "";
+
+  const rows = [
+    ["Email address", account.email],
+    ["Email verification", account.emailVerified ? "Verified" : "Not recorded as verified"],
+    ["Registration date", formatMemberAccountDate(account.createdAt)],
+    ["Last verified sign-in", formatMemberAccountDate(account.lastSignIn)]
+  ];
+
+  rows.forEach(function(row) {
+    const paragraph = document.createElement("p");
+    const label = document.createElement("strong");
+    label.textContent = row[0] + ": ";
+    paragraph.appendChild(label);
+    paragraph.appendChild(document.createTextNode(row[1]));
+    content.appendChild(paragraph);
+  });
+
+  panel.hidden = false;
+  panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+function closeMemberAccountDetails() {
+  document.getElementById("member-account-details").hidden = true;
+  document.getElementById("member-account-details-content").innerHTML = "";
+}
+
+document.getElementById("close-member-account-details")
+  .addEventListener("click", closeMemberAccountDetails);
 
 document.getElementById("member-account-search")
   .addEventListener("input", displayMemberAccounts);
