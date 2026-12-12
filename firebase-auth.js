@@ -114,8 +114,6 @@ async function updateMemberLastSignIn(user) {
 
   if (profile.exists) {
     await profileRef.update({
-      email: user.email,
-      emailVerified: user.emailVerified === true,
       lastSignInAt: firebase.firestore.FieldValue.serverTimestamp()
     });
   }
