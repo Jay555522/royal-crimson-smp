@@ -418,32 +418,6 @@
       }
     })();
   </script>
-  <script src="script.js"></script>'()*+,;=:@% -]+(?:\/[a-zA-Z0-9._~!    })();
-  </script>
-  <script src="script.js"></script>'()*+,;=:@% -]+)*(?:[?#][^\s]*)?)$/i.test(value) &&
-        !/^\s*javascript:/i.test(value);
-      const applyImage = (id,value) => {
-        const image = document.getElementById(id);
-        if (image && safeImage(value)) image.src = value;
-      };
-      try {
-        await window.firebaseDbReady;
-        const db = firebase.firestore();
-        const ids = ["reigm-empire","zephyrial-empire","endoria","security-team","pictures"];
-        const snapshots = await Promise.all(ids.map(id => db.collection("websiteContent").doc(id).get()));
-        const values = {};
-        ids.forEach((id,index) => values[id] = snapshots[index].exists ? snapshots[index].data() : {});
-        applyImage("home-reigm-flag",values["reigm-empire"].flagUrl);
-        applyImage("home-zephyrial-flag",values["zephyrial-empire"].flagUrl);
-        applyImage("home-endoria-flag",values.endoria.flagUrl);
-        applyImage("home-security-banner",values["security-team"].bannerUrl);
-        applyImage("home-gallery-one",values.pictures.galleryOneUrl);
-        applyImage("home-gallery-two",values.pictures.galleryTwoUrl);
-      } catch (error) {
-        console.warn("Using default website pictures; saved picture settings could not be loaded.",error);
-      }
-    })();
-  </script>
   <script src="script.js"></script>
 
   <footer class="site-credit">
