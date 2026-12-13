@@ -248,33 +248,76 @@ if (signupForm) {
 // ==========================================
 
 async function resendVerificationEmail() {
-  const user = auth.currentUser;
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
 
-  if (!user) {
-    alert("Please sign in first.");
+  if (!email || !password) {
+    alert("Please enter your email address and password in the Member Login section first.");
     return;
   }
 
+  let user = auth.currentUser;
+  let signedInHere = false;
+
   try {
+    // If the member is not already signed in, verify their credentials first.
+    if (!user) {
+      const credential = await auth.signInWithEmailAndPassword(email, password);
+      user = credential.user;
+      signedInHere = true;
+    }
+
     await user.reload();
 
     if (user.emailVerified) {
-      alert("Your email is already verified!");
+      alert("Your email is already verified. You can sign in normally.");
       return;
     }
 
-    await user.sendEmailVerification();
+    const actionCodeSettings = {
+      url: "https://jay555522.github.io/royal-crimson-smp/email-verified.html",
+      handleCodeInApp: false
+    };
 
-    alert("A new verification email has been sent!");
-
-  } catch (error) {
-    console.error("Verification error:", error);
+    await user.sendEmailVerification(actionCodeSettings);
 
     alert(
-      "Unable to send verification email:\n\n" +
-      error.message
+      "A new verification email has been sent to:\n" +
+      email +
+      "\n\nPlease check your inbox and Spam/Junk folder."
     );
+
+  } catch (error) {
+    console.error("Verification resend error:", error);
+
+    let message = error.message;
+
+    if (error.code === "auth/too-many-requests") {
+      message = "Too many requests were made. Please wait a while before trying again.";
+    } else if (error.code === "auth/wrong-password" ||
+               error.code === "auth/invalid-credential") {
+      message = "The email address or password is incorrect. Please check them and try again.";
+    }
+
+    alert("Unable to send verification email:\n\n" + message);
+
+  } finally {
+    // Only sign out if this function signed the member in.
+    if (signedInHere) {
+      try {
+        await auth.signOut();
+      } catch (signOutError) {
+        console.error("Sign-out after resend failed:", signOutError);
+      }
+    }
   }
+}
+
+const resendVerificationButton =
+  document.getElementById("resend-verification-button");
+
+if (resendVerificationButton) {
+  resendVerificationButton.addEventListener("click", resendVerificationEmail);
 }
 
 console.log("Royal Crimson SMP authentication is ready!");
