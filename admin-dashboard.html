@@ -1012,22 +1012,33 @@ footer strong {
 
 <script>
 
-// VERIFY ADMINISTRATOR ACCESS
+// VERIFY VERIFIED ADMINISTRATOR ACCESS
 auth.onAuthStateChanged(async function(user) {
+  const accessMessage = document.getElementById("access-message");
+  const adminContent = document.getElementById("admin-content");
+
   if (!user) {
     window.location.href = "admin-login.html";
     return;
   }
 
   try {
-    // Login already refreshed the administrator token before opening this page.
-    // Use the cached token here to avoid an unnecessary second forced refresh.
-    const token = await user.getIdTokenResult();
+    // Refresh the account and token so current verification and admin claims are checked.
+    await user.reload();
+    const currentUser = auth.currentUser;
 
-    if (token.claims.admin === true) {
-      document.getElementById("admin-email").textContent = user.email;
-      document.getElementById("admin-content").style.display = "block";
-      document.getElementById("access-message").style.display = "none";
+    if (!currentUser || !currentUser.emailVerified) {
+      accessMessage.textContent =
+        "Access denied. Please verify your email address before using administrator tools.";
+      return;
+    }
+
+    const token = await currentUser.getIdTokenResult(true);
+
+    if (token.claims.admin === true && token.claims.email_verified === true) {
+      document.getElementById("admin-email").textContent = currentUser.email;
+      adminContent.style.display = "block";
+      accessMessage.style.display = "none";
 
       loadAnnouncements();
       loadMemberAccounts();
@@ -1040,15 +1051,18 @@ auth.onAuthStateChanged(async function(user) {
       loadSocialLinksEditor();
       loadWebsiteNewsEditor();
 
-    } else {
-      document.getElementById("access-message").textContent =
+    } else if (token.claims.admin !== true) {
+      accessMessage.textContent =
         "Access denied. Administrator permission required.";
+    } else {
+      accessMessage.textContent =
+        "Access denied. Please verify your email address before using administrator tools.";
     }
 
   } catch (error) {
-    console.error(error);
-    document.getElementById("access-message").textContent =
-      "Unable to verify administrator access.";
+    console.error("Administrator access check failed:", error);
+    accessMessage.textContent =
+      "Unable to verify administrator access. Please sign in again.";
   }
 });
 
