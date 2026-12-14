@@ -83,15 +83,23 @@ async function saveMemberProfile(user) {
 
   const profile = await profileRef.get();
 
-  if (!profile.exists) {
-    await profileRef.set({
-      email: user.email,
-      emailVerified: user.emailVerified === true,
-      createdAt: firebase.firestore.FieldValue.serverTimestamp(),
-      lastSignInAt: firebase.firestore.FieldValue.serverTimestamp()
-    });
+  const profileUpdates = {
+    email: user.email,
+    emailVerified: user.emailVerified === true,
+    lastSignInAt: firebase.firestore.FieldValue.serverTimestamp()
+  };
 
+  if (!profile.exists) {
+    profileUpdates.createdAt =
+      firebase.firestore.FieldValue.serverTimestamp();
+
+    await profileRef.set(profileUpdates);
     console.log("Member profile created!");
+  } else {
+    // Refresh verification details for existing members after verified login.
+    // Keep their original createdAt registration date unchanged.
+    await profileRef.update(profileUpdates);
+    console.log("Verified member profile refreshed!");
   }
 }
 
