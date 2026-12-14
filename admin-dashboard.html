@@ -515,7 +515,7 @@ footer strong {
 <nav>
   <a href="index.html">Home</a>
   <a href="#overview">Overview</a>
-  <a href="#members">Members</a>
+  <a href="#members">Accounts</a>
   <a href="#publish">Publish</a>
   <a href="#website-management">Website Management</a>
   <a href="#announcements">Announcements</a>
@@ -541,9 +541,9 @@ footer strong {
 
     <article class="overview-card">
       <div class="symbol">👥</div>
-      <h3>Member Profiles</h3>
+      <h3>Verified Accounts</h3>
       <div class="overview-number" id="member-total">—</div>
-      <p>Registered profiles</p>
+      <p>Verified accounts</p>
     </article>
 
     <article class="overview-card">
@@ -560,13 +560,6 @@ footer strong {
       <p>Official group pages</p>
     </article>
 
-  </section>
-
-  <section class="panel">
-    <h2>👑 Administrator Account</h2>
-    <p>Welcome, Administrator!</p>
-    <p class="admin-email" id="admin-email">Checking account...</p>
-    <p>Your administrator permissions have been verified.</p>
   </section>
 
   <section class="panel" id="website-management">
@@ -767,22 +760,24 @@ footer strong {
   </section>
 
   <section class="panel" id="members">
-    <h2>👥 Account Management Center</h2>
+    <h2>👥 Unified Account Management</h2>
     <p>
-      View and search verified member profiles saved in the Royal Crimson SMP database.
+      View verified member profiles and the administrator currently signed in, together in one searchable account list.
+      Each account displays its role, email verification, registration date, and latest recorded sign-in.
     </p>
     <p>
-      <strong>Important:</strong> This list includes members whose email has been verified
-      and who have signed in successfully. It is not a complete list of every Firebase
-      registration or unverified sign-up.
+      <strong>Account visibility:</strong> Unverified accounts are excluded. This first version includes verified member profiles
+      plus the administrator currently signed in. Firebase's browser SDK cannot securely enumerate every other Authentication
+      account or inspect other users' private role claims, so additional administrator accounts need a trusted directory before
+      they can be listed here.
     </p>
 
     <div class="member-account-toolbar">
       <input
         type="search"
         id="member-account-search"
-        placeholder="🔍 Search member email..."
-        aria-label="Search member accounts"
+        placeholder="🔍 Search by email or username..."
+        aria-label="Search verified accounts by email or username"
       >
       <button type="button" id="refresh-member-accounts">↻ Refresh Accounts</button>
     </div>
@@ -792,7 +787,7 @@ footer strong {
     </p>
 
     <div id="member-account-details" class="member-account-details" hidden aria-live="polite">
-      <h3>Member Account Details</h3>
+      <h3>Account Details</h3>
       <div id="member-account-details-content"></div>
       <button type="button" id="close-member-account-details">Close Details</button>
     </div>
@@ -1036,7 +1031,7 @@ auth.onAuthStateChanged(async function(user) {
     const token = await currentUser.getIdTokenResult(true);
 
     if (token.claims.admin === true && token.claims.email_verified === true) {
-      document.getElementById("admin-email").textContent = currentUser.email;
+      activeAdministratorRole = token.claims.supremeAdmin === true ? "Supreme Administrator" : "Administrator";
       adminContent.style.display = "block";
       accessMessage.style.display = "none";
 
@@ -1303,36 +1298,63 @@ buildSecurityPurposeFields();
 
 // MEMBER ACCOUNT DATA
 let memberAccountsData = [];
+let activeAdministratorRole = "Administrator";
 
 async function loadMemberAccounts() {
   const list = document.getElementById("member-account-list");
   const status = document.getElementById("member-account-status");
 
-  list.innerHTML = "<p>Loading member accounts...</p>";
-  status.textContent = "Connecting to the member database...";
+  list.textContent = "Loading verified accounts...";
+  status.textContent = "Connecting to the verified account directory...";
 
   try {
+    const currentAdmin = auth.currentUser;
+    if (!currentAdmin || !currentAdmin.emailVerified) {
+      throw new Error("A verified administrator session is required.");
+    }
+
     const snapshot = await firebase.firestore()
       .collection("memberProfiles")
       .orderBy("createdAt", "desc")
       .get();
 
-    memberAccountsData = [];
-
+    const verifiedMembers = [];
     snapshot.forEach(function(doc) {
       const data = doc.data();
 
-      memberAccountsData.push({
+      // Only show profiles explicitly marked as email-verified.
+      if (data.emailVerified !== true || doc.id === currentAdmin.uid) return;
+
+      verifiedMembers.push({
         profileId: doc.id,
         email: data.email || "Email unavailable",
-        emailVerified: data.emailVerified === true,
+        username: data.username || data.displayName || data.name || "",
+        emailVerified: true,
+        role: "Member",
+        isCurrentAdmin: false,
         createdAt: data.createdAt || null,
         lastSignIn: data.lastSignInAt || data.lastProfileUpdate || null
       });
     });
 
+    const adminAccount = {
+      profileId: currentAdmin.uid,
+      email: currentAdmin.email || "Email unavailable",
+      username: currentAdmin.displayName || "",
+      emailVerified: currentAdmin.emailVerified === true,
+      role: activeAdministratorRole,
+      isCurrentAdmin: true,
+      createdAt: currentAdmin.metadata && currentAdmin.metadata.creationTime
+        ? new Date(currentAdmin.metadata.creationTime) : null,
+      lastSignIn: currentAdmin.metadata && currentAdmin.metadata.lastSignInTime
+        ? new Date(currentAdmin.metadata.lastSignInTime) : null
+    };
+
+    memberAccountsData = [adminAccount, ...verifiedMembers];
+
     status.textContent =
-      "Verified member profiles found: " + memberAccountsData.length;
+      "Verified accounts shown: " + memberAccountsData.length +
+      " (including the administrator currently signed in).";
 
     document.getElementById("member-total").textContent =
       memberAccountsData.length;
@@ -1341,12 +1363,10 @@ async function loadMemberAccounts() {
     displayMemberAccounts();
 
   } catch (error) {
-    console.error("Member account loading error:", error);
-
-    list.innerHTML =
-      "<p>Unable to load member accounts. Check administrator permissions and Firestore rules.</p>";
-
-    status.textContent = "Member account loading failed.";
+    console.error("Account loading error:", error);
+    list.textContent =
+      "Unable to load verified accounts. Check administrator permissions and Firestore rules.";
+    status.textContent = "Verified account loading failed.";
     document.getElementById("member-total").textContent = "—";
   }
 }
@@ -1358,15 +1378,18 @@ function displayMemberAccounts() {
   const searchInput = document.getElementById("member-account-search");
   const searchText = searchInput.value.toLowerCase().trim();
 
-  list.innerHTML = "";
+  list.textContent = "";
 
   const filteredAccounts = memberAccountsData.filter(function(account) {
-    return account.email.toLowerCase().includes(searchText);
+    return account.email.toLowerCase().includes(searchText) ||
+      String(account.username || "").toLowerCase().includes(searchText);
   });
 
   if (filteredAccounts.length === 0) {
-    list.innerHTML =
-      "<p id='member-account-empty'>No member accounts match your search.</p>";
+    const empty = document.createElement("p");
+    empty.id = "member-account-empty";
+    empty.textContent = "No verified accounts match your search.";
+    list.appendChild(empty);
     return;
   }
 
@@ -1374,32 +1397,25 @@ function displayMemberAccounts() {
     const item = document.createElement("div");
     item.className = "member-account-item";
 
+    const roleBadge = document.createElement("span");
+    roleBadge.className = "member-account-badge";
+    roleBadge.textContent = account.role;
+
+    const verificationBadge = document.createElement("span");
+    verificationBadge.className = "member-account-badge";
+    verificationBadge.textContent = "Email verified";
+
     const heading = document.createElement("h3");
     heading.textContent = account.email;
 
+    const username = document.createElement("p");
+    username.textContent = "Username: " + (account.username || "Not set");
+
     const date = document.createElement("p");
-
-    let registrationDate = "Registration date unavailable";
-
-    if (account.createdAt && typeof account.createdAt.toDate === "function") {
-      registrationDate = account.createdAt.toDate().toLocaleString();
-    }
-
-    date.textContent = "Registered: " + registrationDate;
-
-    let lastSignInText = "No verified sign-in update recorded yet";
-    if (account.lastSignIn && typeof account.lastSignIn.toDate === "function") {
-      lastSignInText = account.lastSignIn.toDate().toLocaleString();
-    }
+    date.textContent = "Registered: " + formatMemberAccountDate(account.createdAt);
 
     const lastSignIn = document.createElement("p");
-    lastSignIn.textContent = "Last verified sign-in recorded: " + lastSignInText;
-
-    const badge = document.createElement("span");
-    badge.className = "member-account-badge";
-    badge.textContent = account.emailVerified
-      ? "Email verified"
-      : "Verification status not recorded";
+    lastSignIn.textContent = "Last sign-in recorded: " + formatMemberAccountDate(account.lastSignIn);
 
     const viewButton = document.createElement("button");
     viewButton.type = "button";
@@ -1409,11 +1425,7 @@ function displayMemberAccounts() {
       showMemberAccountDetails(account);
     });
 
-    item.appendChild(badge);
-    item.appendChild(heading);
-    item.appendChild(date);
-    item.appendChild(lastSignIn);
-    item.appendChild(viewButton);
+    item.append(roleBadge, verificationBadge, heading, username, date, lastSignIn, viewButton);
     list.appendChild(item);
   });
 }
@@ -1421,6 +1433,9 @@ function displayMemberAccounts() {
 function formatMemberAccountDate(value) {
   if (value && typeof value.toDate === "function") {
     return value.toDate().toLocaleString();
+  }
+  if (value instanceof Date && !Number.isNaN(value.getTime())) {
+    return value.toLocaleString();
   }
   return "Not recorded";
 }
@@ -1432,9 +1447,11 @@ function showMemberAccountDetails(account) {
 
   const rows = [
     ["Email address", account.email],
-    ["Email verification", account.emailVerified ? "Verified" : "Not recorded as verified"],
+    ["Username", account.username || "Not set"],
+    ["Role", account.role],
+    ["Email verification", account.emailVerified ? "Verified" : "Not verified"],
     ["Registration date", formatMemberAccountDate(account.createdAt)],
-    ["Last verified sign-in", formatMemberAccountDate(account.lastSignIn)]
+    ["Last sign-in recorded", formatMemberAccountDate(account.lastSignIn)]
   ];
 
   rows.forEach(function(row) {
@@ -1462,15 +1479,15 @@ function showMemberAccountDetails(account) {
   if (account.createdAt) {
     events.push({
       date: account.createdAt,
-      title: "Member profile created",
-      detail: "A verified member profile was saved."
+      title: account.isCurrentAdmin ? "Administrator account created" : "Verified member profile created",
+      detail: account.isCurrentAdmin ? "Creation date supplied by Firebase Authentication." : "A verified member profile was saved."
     });
   }
   if (account.lastSignIn) {
     events.push({
       date: account.lastSignIn,
-      title: "Most recent verified sign-in recorded",
-      detail: "This is the latest sign-in timestamp currently stored."
+      title: "Most recent sign-in recorded",
+      detail: "This is the latest sign-in timestamp currently available."
     });
   }
 
