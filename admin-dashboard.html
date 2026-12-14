@@ -1329,6 +1329,8 @@ async function loadMemberAccounts() {
         profileId: doc.id,
         email: data.email || "Email unavailable",
         username: data.username || data.displayName || data.name || "",
+        minecraftUsername: data.minecraftUsername || "",
+        profileImage: data.profileImage || "",
         emailVerified: true,
         role: "Member",
         isCurrentAdmin: false,
@@ -1409,7 +1411,10 @@ function displayMemberAccounts() {
     heading.textContent = account.email;
 
     const username = document.createElement("p");
-    username.textContent = "Username: " + (account.username || "Not set");
+    username.textContent = "Website username: " + (account.username || "Not set");
+
+    const minecraftUsername = document.createElement("p");
+    minecraftUsername.textContent = "Minecraft username: " + (account.minecraftUsername || "Not provided");
 
     const date = document.createElement("p");
     date.textContent = "Registered: " + formatMemberAccountDate(account.createdAt);
@@ -1425,7 +1430,15 @@ function displayMemberAccounts() {
       showMemberAccountDetails(account);
     });
 
-    item.append(roleBadge, verificationBadge, heading, username, date, lastSignIn, viewButton);
+    if (account.profileImage && /^data:image\/(png|jpeg|webp);base64,/i.test(account.profileImage)) {
+      const avatar = document.createElement("img");
+      avatar.src = account.profileImage;
+      avatar.alt = "Member profile picture";
+      avatar.style.cssText = "width:64px;height:64px;object-fit:cover;border-radius:50%;border:2px solid var(--gold);display:block;margin:8px 0;";
+      item.appendChild(avatar);
+    }
+
+    item.append(roleBadge, verificationBadge, heading, username, minecraftUsername, date, lastSignIn, viewButton);
     list.appendChild(item);
   });
 }
@@ -1447,7 +1460,8 @@ function showMemberAccountDetails(account) {
 
   const rows = [
     ["Email address", account.email],
-    ["Username", account.username || "Not set"],
+    ["Website username", account.username || "Not set"],
+    ["Minecraft username", account.minecraftUsername || "Not provided"],
     ["Role", account.role],
     ["Email verification", account.emailVerified ? "Verified" : "Not verified"],
     ["Registration date", formatMemberAccountDate(account.createdAt)],
