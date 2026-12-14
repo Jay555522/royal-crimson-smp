@@ -1384,7 +1384,8 @@ function displayMemberAccounts() {
 
   const filteredAccounts = memberAccountsData.filter(function(account) {
     return account.email.toLowerCase().includes(searchText) ||
-      String(account.username || "").toLowerCase().includes(searchText);
+      String(account.username || "").toLowerCase().includes(searchText) ||
+      String(account.minecraftUsername || "").toLowerCase().includes(searchText);
   });
 
   if (filteredAccounts.length === 0) {
