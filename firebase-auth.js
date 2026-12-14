@@ -85,19 +85,18 @@ async function saveMemberProfile(user) {
 
   const profileUpdates = {
     email: user.email,
-    emailVerified: user.emailVerified === true,
+    emailVerified: true,
     lastSignInAt: firebase.firestore.FieldValue.serverTimestamp()
   };
 
   if (!profile.exists) {
     profileUpdates.createdAt =
       firebase.firestore.FieldValue.serverTimestamp();
-
+    if (user.displayName) profileUpdates.username = user.displayName;
     await profileRef.set(profileUpdates);
     console.log("Member profile created!");
   } else {
-    // Refresh verification details for existing members after verified login.
-    // Keep their original createdAt registration date unchanged.
+    // Keep registration date and member-selected profile details unchanged.
     await profileRef.update(profileUpdates);
     console.log("Verified member profile refreshed!");
   }
@@ -214,10 +213,36 @@ if (signupForm) {
 
     const password =
       document.getElementById("new-password").value;
+    const username =
+      document.getElementById("new-username").value.trim();
+    const minecraftUsername =
+      document.getElementById("new-minecraft-username").value.trim();
+
+    if (!/^[A-Za-z0-9_]{3,20}$/.test(username)) {
+      alert("Choose a website username using 3–20 letters, numbers, or underscores.");
+      return;
+    }
+    if (minecraftUsername.length > 32) {
+      alert("Minecraft username must be 32 characters or fewer.");
+      return;
+    }
 
     try {
       const credential =
         await auth.createUserWithEmailAndPassword(email, password);
+
+      await credential.user.updateProfile({ displayName: username });
+
+      // Save the signup details now so they are retained while email verification is pending.
+      const database = await firestoreReady;
+      await database.collection("memberProfiles").doc(credential.user.uid).set({
+        email: credential.user.email,
+        emailVerified: false,
+        username: username,
+        minecraftUsername: minecraftUsername,
+        createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+        lastSignInAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
 
       const actionCodeSettings = {
         url: "https://jay555522.github.io/royal-crimson-smp/email-verified.html",
