@@ -122,6 +122,47 @@
       font-weight: bold;
     }
 
+    .profile-editor {
+      display: grid;
+      gap: 12px;
+      max-width: 620px;
+    }
+    .profile-editor label { color: var(--light-gold); font-weight: bold; }
+    .profile-editor input {
+      width: 100%;
+      padding: 12px;
+      border-radius: 7px;
+      border: 1px solid #8f6e3c;
+      background: #211820;
+      color: white;
+      font: inherit;
+    }
+    .profile-avatar {
+      width: 112px;
+      height: 112px;
+      border: 2px solid var(--gold);
+      border-radius: 50%;
+      object-fit: cover;
+      background: #4a192b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--light-gold);
+      font-size: 42px;
+      font-weight: bold;
+    }
+    .profile-action {
+      width: fit-content;
+      background: var(--crimson);
+      color: white;
+      border: 1px solid var(--gold);
+      border-radius: 7px;
+      padding: 11px 18px;
+      font: inherit;
+      cursor: pointer;
+    }
+    #profile-status { color: var(--light-gold); overflow-wrap: anywhere; }
+
     .kingdom-grid, .community-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
@@ -292,6 +333,27 @@
     <p class="member-email" id="member-email"></p>
     <p>Email verification: <strong>Verified</strong></p>
     <p>Thank you for being part of the Royal Crimson SMP.</p>
+  </section>
+
+  <section class="panel" id="profile-settings">
+    <h2>🛡️ Your Member Profile</h2>
+    <p>Choose the name other members and the administration can recognize. Your Minecraft username and profile picture are optional.</p>
+    <div class="profile-editor">
+      <div id="profile-avatar-fallback" class="profile-avatar" aria-label="Default Royal Crimson profile picture">👑</div>
+      <img id="profile-picture-preview" class="profile-avatar" alt="Your profile picture" hidden>
+      <label for="profile-username">Website Username</label>
+      <input id="profile-username" type="text" minlength="3" maxlength="20"
+             pattern="[A-Za-z0-9_]{3,20}" placeholder="3–20 letters, numbers, or underscores" required>
+      <label for="profile-minecraft-username">Minecraft Username (Optional)</label>
+      <input id="profile-minecraft-username" type="text" maxlength="32"
+             placeholder="Share your Minecraft username if you want">
+      <label for="profile-picture">Profile Picture (Optional)</label>
+      <input id="profile-picture" type="file" accept="image/png,image/jpeg,image/webp">
+      <small>Choose a picture from your device. It will be resized before being saved.</small>
+      <button class="profile-action" id="save-profile-button" type="button">Save Profile</button>
+      <button class="profile-action" id="remove-profile-picture-button" type="button">Remove Profile Picture</button>
+      <p id="profile-status" role="status" aria-live="polite">Loading your profile...</p>
+    </div>
   </section>
 
   <section class="panel" id="groups">
@@ -492,6 +554,151 @@
     }
   }
 
+  let currentProfileImage = "";
+
+  function showProfilePicture(dataUrl) {
+    const preview = document.getElementById("profile-picture-preview");
+    const fallback = document.getElementById("profile-avatar-fallback");
+    if (dataUrl && /^data:image\/(png|jpeg|webp);base64,/i.test(dataUrl)) {
+      preview.src = dataUrl;
+      preview.hidden = false;
+      fallback.hidden = true;
+    } else {
+      preview.removeAttribute("src");
+      preview.hidden = true;
+      fallback.hidden = false;
+    }
+  }
+
+  async function loadMemberProfile(user) {
+    const status = document.getElementById("profile-status");
+    try {
+      const snapshot = await db.collection("memberProfiles").doc(user.uid).get();
+      const profile = snapshot.exists ? snapshot.data() : {};
+      document.getElementById("profile-username").value =
+        profile.username || user.displayName || "";
+      document.getElementById("profile-minecraft-username").value =
+        profile.minecraftUsername || "";
+      currentProfileImage = profile.profileImage || "";
+      showProfilePicture(currentProfileImage);
+      status.textContent = profile.username
+        ? "Your profile is loaded."
+        : "Please choose your website username and save your profile.";
+    } catch (error) {
+      console.error("Member profile load error:", error);
+      status.textContent = "Unable to load your profile. Please refresh and try again.";
+    }
+  }
+
+  async function compressProfileImage(file) {
+    if (!file || !/^image\/(png|jpeg|webp)$/i.test(file.type)) {
+      throw new Error("Please choose a PNG, JPG, or WebP image.");
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      throw new Error("Please choose an image smaller than 5 MB.");
+    }
+
+    const sourceUrl = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = () => reject(new Error("The selected image could not be read."));
+      reader.readAsDataURL(file);
+    });
+
+    const image = await new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = () => reject(new Error("The selected file is not a readable image."));
+      img.src = sourceUrl;
+    });
+
+    const maxSide = 256;
+    const scale = Math.min(1, maxSide / Math.max(image.width, image.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(image.width * scale));
+    canvas.height = Math.max(1, Math.round(image.height * scale));
+    const context = canvas.getContext("2d");
+    context.drawImage(image, 0, 0, canvas.width, canvas.height);
+
+    let quality = 0.72;
+    let result = canvas.toDataURL("image/jpeg", quality);
+    while (result.length > 80000 && quality > 0.35) {
+      quality -= 0.08;
+      result = canvas.toDataURL("image/jpeg", quality);
+    }
+    if (result.length > 80000) {
+      throw new Error("That picture is too detailed to store. Please choose a smaller or simpler image.");
+    }
+    return result;
+  }
+
+  document.getElementById("save-profile-button").addEventListener("click", async function() {
+    const button = this;
+    const status = document.getElementById("profile-status");
+    const user = auth.currentUser;
+    const username = document.getElementById("profile-username").value.trim();
+    const minecraftUsername = document.getElementById("profile-minecraft-username").value.trim();
+    const file = document.getElementById("profile-picture").files[0];
+
+    if (!user || !user.emailVerified) {
+      status.textContent = "Please sign in with a verified account again.";
+      return;
+    }
+    if (!/^[A-Za-z0-9_]{3,20}$/.test(username)) {
+      status.textContent = "Website username must be 3–20 letters, numbers, or underscores.";
+      return;
+    }
+    if (minecraftUsername.length > 32) {
+      status.textContent = "Minecraft username must be 32 characters or fewer.";
+      return;
+    }
+
+    button.disabled = true;
+    status.textContent = "Saving your profile...";
+    try {
+      let imageToSave = currentProfileImage;
+      if (file) imageToSave = await compressProfileImage(file);
+
+      const updates = {
+        email: user.email,
+        emailVerified: true,
+        username: username,
+        minecraftUsername: minecraftUsername,
+        lastSignInAt: firebase.firestore.FieldValue.serverTimestamp()
+      };
+      if (imageToSave) updates.profileImage = imageToSave;
+      await db.collection("memberProfiles").doc(user.uid).set(updates, { merge: true });
+      currentProfileImage = imageToSave;
+      showProfilePicture(currentProfileImage);
+      document.getElementById("profile-picture").value = "";
+      status.textContent = "Your profile has been saved.";
+    } catch (error) {
+      console.error("Member profile save error:", error);
+      status.textContent = error.message || "Unable to save your profile. Please try again.";
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  document.getElementById("remove-profile-picture-button").addEventListener("click", async function() {
+    const user = auth.currentUser;
+    const status = document.getElementById("profile-status");
+    if (!user || !user.emailVerified) return;
+    try {
+      await db.collection("memberProfiles").doc(user.uid).update({
+        profileImage: firebase.firestore.FieldValue.delete(),
+        lastSignInAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+      currentProfileImage = "";
+      showProfilePicture("");
+      document.getElementById("profile-picture").value = "";
+      status.textContent = "Your profile picture has been removed.";
+    } catch (error) {
+      console.error("Profile picture removal error:", error);
+      status.textContent = "Unable to remove the picture. Please try again.";
+    }
+  });
+
   // Check authentication and email verification
   auth.onAuthStateChanged(async function(user) {
     if (!user) {
@@ -512,6 +719,7 @@
       }
 
       showDashboard(currentUser);
+      await loadMemberProfile(currentUser);
       await loadAnnouncements();
 
     } catch (error) {
