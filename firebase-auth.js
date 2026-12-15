@@ -25,6 +25,38 @@ const auth = firebase.auth();
 window.auth = auth;
 
 // ==========================================
+// ACCOUNT RESTRICTION CHECK
+// ==========================================
+// Checks the signed-in user's own restriction record.
+// Firestore rules allow members to read only their own record.
+async function getAccountRestrictionStatus(user) {
+  if (!user) return { restricted: false };
+
+  await firestoreReady;
+  const snapshot = await db.collection("accountRestrictions").doc(user.uid).get();
+
+  if (!snapshot.exists) return { restricted: false };
+
+  const restriction = snapshot.data() || {};
+
+  if (restriction.banned === true) {
+    return { restricted: true, reason: "This account has been permanently restricted. Please contact the server administration team." };
+  }
+
+  const until = restriction.suspendedUntil;
+  if (until && typeof until.toDate === "function" && until.toDate().getTime() > Date.now()) {
+    return {
+      restricted: true,
+      reason: "This account is temporarily suspended until " + until.toDate().toLocaleString() + ". Please contact the server administration team if you have questions."
+    };
+  }
+
+  return { restricted: false };
+}
+
+window.getAccountRestrictionStatus = getAccountRestrictionStatus;
+
+// ==========================================
 // FIRESTORE INITIALIZATION
 // ==========================================
 
@@ -156,6 +188,15 @@ if (loginForm) {
       await user.getIdTokenResult(true);
 
       const token = await user.getIdTokenResult();
+
+      // CHECK ACCOUNT RESTRICTIONS BEFORE ANY DASHBOARD REDIRECT
+      loginStage = "checking account restrictions";
+      const restrictionStatus = await getAccountRestrictionStatus(user);
+      if (restrictionStatus.restricted) {
+        await auth.signOut();
+        alert(restrictionStatus.reason);
+        return;
+      }
 
       // ADMINISTRATOR LOGIN
       if (token.claims.admin === true) {
