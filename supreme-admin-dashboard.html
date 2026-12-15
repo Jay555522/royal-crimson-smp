@@ -103,6 +103,17 @@ footer{text-align:center;color:#d8bdc5;padding:18px}
       <p class="muted">Members submit applications through the Member Dashboard. You alone decide whether to approve or reject an application. The trusted Admin SDK process records that decision and manages role permissions.</p>
     </section>
 
+
+    <section class="panel" id="administrator-audit-history">
+      <h2>Administrator Audit History</h2>
+      <p class="muted">A read-only history of administrator approvals, application decisions, and permission removals. This section is available only to the verified Supreme Administrator.</p>
+      <div class="actions" style="margin:12px 0">
+        <button id="refresh-administrator-audit" type="button">Refresh Audit History</button>
+      </div>
+      <div id="administrator-audit-status" class="status" role="status" aria-live="polite">Audit history has not loaded yet.</div>
+      <div id="administrator-audit-list" aria-live="polite"></div>
+    </section>
+
     <section class="panel">
       <h2>Account Restrictions</h2>
       <p class="muted">Account restrictions are currently managed manually through the trusted Firebase Admin SDK script in Google Cloud Shell. This dashboard section is informational only; it does not contain buttons that pretend to apply account actions.</p>
@@ -163,6 +174,8 @@ footer{text-align:center;color:#d8bdc5;padding:18px}
   const memberReviewList=document.getElementById("member-review-list");
   const applicationReviewStatus=document.getElementById("application-review-status");
   const applicationList=document.getElementById("administrator-application-list");
+  const auditStatus=document.getElementById("administrator-audit-status");
+  const auditList=document.getElementById("administrator-audit-list");
   let memberReviewData=[];
   function deny(message){
     loading.hidden=true;
@@ -194,6 +207,7 @@ footer{text-align:center;color:#d8bdc5;padding:18px}
       await loadAdministratorDirectory();
       await loadMemberReview();
       await loadAdministratorApplications();
+      await loadAdministratorAudit();
     }catch(error){
       console.error("Supreme Administrator access check failed:",error);
       deny("We could not verify your permissions. Please sign in again and retry.");
@@ -304,6 +318,45 @@ footer{text-align:center;color:#d8bdc5;padding:18px}
     }
   }
 
+  async function loadAdministratorAudit(){
+    auditStatus.textContent="Loading protected administrator audit history...";
+    auditList.textContent="";
+    try{
+      await window.firebaseDbReady;
+      const snapshot=await firebase.firestore()
+        .collection("administratorAuditLog")
+        .orderBy("createdAt","desc")
+        .limit(50)
+        .get();
+      if(snapshot.empty){
+        auditStatus.textContent="No administrator audit events have been recorded yet.";
+        return;
+      }
+      auditStatus.textContent="Showing the latest "+snapshot.size+" audit event(s). This history is read-only.";
+      snapshot.forEach(function(doc){
+        const data=doc.data()||{};
+        const item=document.createElement("article");
+        item.className="directory-item";
+        const heading=document.createElement("h3");
+        heading.textContent=String(data.action||"Administrator event").replace(/_/g," ");
+        const actor=document.createElement("p");
+        actor.textContent="Performed by account: "+(data.actorUid||"Not recorded");
+        const target=document.createElement("p");
+        target.textContent="Affected account: "+(data.targetUid||"Not recorded");
+        const details=document.createElement("p");
+        details.textContent="Details: "+(data.details ? JSON.stringify(data.details) : "None recorded");
+        details.style.overflowWrap="anywhere";
+        const created=document.createElement("p");
+        created.textContent="Recorded: "+formatReviewDate(data.createdAt);
+        item.append(heading,actor,target,details,created);
+        auditList.appendChild(item);
+      });
+    }catch(error){
+      console.error("Administrator audit history load error:",error);
+      auditStatus.textContent="Unable to load audit history. Confirm that the Supreme Administrator read rule for administratorAuditLog is published, then refresh.";
+    }
+  }
+
   function formatReviewDate(value){
     if(!value) return "Not recorded";
     const date=value.toDate ? value.toDate() : value instanceof Date ? value : null;
@@ -340,6 +393,11 @@ footer{text-align:center;color:#d8bdc5;padding:18px}
       memberReviewList.appendChild(item);
     });
   }
+
+  document.getElementById("refresh-administrator-audit").addEventListener("click",async function(){
+    this.disabled=true;
+    try{await loadAdministratorAudit();}finally{this.disabled=false;}
+  });
 
   document.getElementById("refresh-administrator-applications").addEventListener("click",async function(){
     this.disabled=true;
