@@ -284,6 +284,7 @@
     }
   
 /* Crimson-and-gold account dropdown */
+#profile-settings{display:none!important}
 .account-menu-wrap{position:fixed;top:14px;right:16px;z-index:1000;font-family:Georgia,serif}
 .account-menu-trigger{width:48px;height:48px;border:2px solid var(--gold);border-radius:50%;background:#351321;color:var(--light-gold);display:flex;align-items:center;justify-content:center;cursor:pointer;overflow:hidden;font-size:23px;box-shadow:0 3px 12px rgba(0,0,0,.45)}
 .account-menu-trigger img{width:100%;height:100%;object-fit:cover}
@@ -307,6 +308,7 @@
   <div class="account-menu-panel" id="account-menu-panel" hidden>
     <button type="button" data-account-action="edit">Edit Profile</button>
     <button type="button" data-account-action="settings">Account Settings</button>
+    <button type="button" data-account-action="notifications">Announcement Notifications</button>
     <button type="button" data-account-action="password">Change Password</button>
     <div class="account-menu-divider"></div>
     <button type="button" data-account-action="signout">Sign Out</button>
@@ -759,12 +761,11 @@
     button.addEventListener("click",async function(){
       const action=button.getAttribute("data-account-action");
       if(action==="edit"){
-        document.getElementById("profile-settings").scrollIntoView({behavior:"smooth",block:"start"});
-        const field=document.getElementById("profile-username");if(field)field.focus({preventScroll:true});
-        panel.hidden=true;trigger.setAttribute("aria-expanded","false");
+        window.location.href="profile.html";
       }else if(action==="settings"){
-        document.getElementById("account").scrollIntoView({behavior:"smooth",block:"start"});
-        panel.hidden=true;trigger.setAttribute("aria-expanded","false");
+        window.location.href="settings.html";
+      }else if(action==="notifications"){
+        window.location.href="settings.html#notifications";
       }else if(action==="password"){
         const user=auth.currentUser;
         if(!user||!user.email){status.textContent="A signed-in account email could not be found.";return;}
