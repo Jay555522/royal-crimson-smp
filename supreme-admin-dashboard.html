@@ -69,6 +69,20 @@ footer{text-align:center;color:#d8bdc5;padding:18px}
     </section>
 
     <section class="panel">
+      <h2>Member Review</h2>
+      <p class="muted">Review saved member profiles before considering any administrator promotion. This list is read-only; it cannot change account permissions.</p>
+      <div class="actions" style="margin:12px 0">
+        <input id="member-review-search" type="search" placeholder="Search username, Minecraft name, or email" aria-label="Search member profiles" style="flex:1;min-width:220px;padding:10px;border-radius:8px">
+        <select id="member-review-filter" aria-label="Filter by verification status" style="padding:10px;border-radius:8px">
+          <option value="all">All profiles</option><option value="verified">Verified email</option><option value="unverified">Not verified</option>
+        </select>
+        <button id="refresh-member-review" type="button">Refresh Members</button>
+      </div>
+      <div id="member-review-status" class="status" role="status" aria-live="polite">Member profiles have not loaded yet.</div>
+      <div id="member-review-list" aria-live="polite"></div>
+    </section>
+
+    <section class="panel">
       <h2>Administrator Management</h2>
       <p class="muted">This area is reserved for the administrator directory and permission-change review process.</p>
       <div class="status warning"><strong>Secure setup in progress.</strong><br>
@@ -111,6 +125,9 @@ footer{text-align:center;color:#d8bdc5;padding:18px}
   const emailLabel=document.getElementById("signed-in-email");
   const directoryStatus=document.getElementById("directory-status");
   const directoryList=document.getElementById("administrator-directory-list");
+  const memberReviewStatus=document.getElementById("member-review-status");
+  const memberReviewList=document.getElementById("member-review-list");
+  let memberReviewData=[];
   function deny(message){
     loading.hidden=true;
     content.hidden=true;
@@ -139,6 +156,7 @@ footer{text-align:center;color:#d8bdc5;padding:18px}
       denied.hidden=true;
       content.hidden=false;
       await loadAdministratorDirectory();
+      await loadMemberReview();
     }catch(error){
       console.error("Supreme Administrator access check failed:",error);
       deny("We could not verify your permissions. Please sign in again and retry.");
@@ -176,6 +194,83 @@ footer{text-align:center;color:#d8bdc5;padding:18px}
       directoryStatus.textContent="The directory could not be loaded. Confirm that the Supreme Administrator Firestore read rule has been published, then refresh this page.";
     }
   }
+
+
+  async function loadMemberReview(){
+    memberReviewStatus.textContent="Loading saved member profiles...";
+    memberReviewList.textContent="";
+    try{
+      await window.firebaseDbReady;
+      const db=firebase.firestore();
+      const results=await Promise.all([
+        db.collection("memberProfiles").get(),
+        db.collection("administratorDirectory").get()
+      ]);
+      const profiles=results[0], admins=results[1], adminIds=new Set();
+      admins.forEach(function(doc){adminIds.add(doc.id);});
+      memberReviewData=[];
+      profiles.forEach(function(doc){
+        const data=doc.data()||{};
+        memberReviewData.push({
+          email:data.email||"Email not recorded",
+          username:data.username||data.displayName||data.name||"Not set",
+          minecraftUsername:data.minecraftUsername||"Not provided",
+          emailVerified:data.emailVerified===true,
+          createdAt:data.createdAt||null,
+          role:adminIds.has(doc.id)?"Administrator":"Member"
+        });
+      });
+      memberReviewData.sort(function(a,b){return String(a.username).localeCompare(String(b.username));});
+      renderMemberReview();
+    }catch(error){
+      console.error("Member review load error:",error);
+      memberReviewStatus.textContent="Unable to load member profiles. Check the published Firestore rules and refresh.";
+    }
+  }
+
+  function formatReviewDate(value){
+    if(!value) return "Not recorded";
+    const date=value.toDate ? value.toDate() : value instanceof Date ? value : null;
+    return date && !Number.isNaN(date.getTime()) ? date.toLocaleString() : "Not recorded";
+  }
+
+  function renderMemberReview(){
+    const search=(document.getElementById("member-review-search").value||"").toLowerCase().trim();
+    const filter=document.getElementById("member-review-filter").value;
+    const rows=memberReviewData.filter(function(member){
+      const searchable=[member.email,member.username,member.minecraftUsername].join(" ").toLowerCase();
+      return searchable.includes(search) &&
+        (filter==="all" || (filter==="verified" && member.emailVerified) || (filter==="unverified" && !member.emailVerified));
+    });
+    memberReviewList.textContent="";
+    memberReviewStatus.textContent="Profiles found: "+memberReviewData.length+". Showing: "+rows.length+". Current administrator roles are matched against the protected directory.";
+    if(!rows.length){
+      const empty=document.createElement("p");
+      empty.className="muted";
+      empty.textContent="No member profiles match this search and filter.";
+      memberReviewList.appendChild(empty);
+      return;
+    }
+    rows.forEach(function(member){
+      const item=document.createElement("article");
+      item.className="directory-item";
+      const heading=document.createElement("h3"); heading.textContent=member.username;
+      const mc=document.createElement("p"); mc.textContent="Minecraft username: "+member.minecraftUsername;
+      const email=document.createElement("p"); email.textContent="Email: "+member.email;
+      const verification=document.createElement("p"); verification.textContent="Email status: "+(member.emailVerified?"Verified":"Not verified");
+      const role=document.createElement("p"); role.textContent="Current role: "+member.role;
+      const created=document.createElement("p"); created.textContent="Profile created: "+formatReviewDate(member.createdAt);
+      item.append(heading,mc,email,verification,role,created);
+      memberReviewList.appendChild(item);
+    });
+  }
+
+  document.getElementById("member-review-search").addEventListener("input",renderMemberReview);
+  document.getElementById("member-review-filter").addEventListener("change",renderMemberReview);
+  document.getElementById("refresh-member-review").addEventListener("click",async function(){
+    this.disabled=true;
+    try{await loadMemberReview();}finally{this.disabled=false;}
+  });
 
   document.getElementById("logout-button").addEventListener("click",async function(){
     const button=this;
