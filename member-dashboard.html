@@ -288,6 +288,8 @@
 .account-menu-wrap{position:fixed;top:14px;right:16px;z-index:1000;font-family:Georgia,serif}
 .account-menu-trigger{width:48px;height:48px;border:2px solid var(--gold);border-radius:50%;background:#351321;color:var(--light-gold);display:flex;align-items:center;justify-content:center;cursor:pointer;overflow:hidden;font-size:23px;box-shadow:0 3px 12px rgba(0,0,0,.45)}
 .account-menu-trigger img{width:100%;height:100%;object-fit:cover}
+.account-menu-trigger{position:relative}
+.announcement-unread-badge{position:absolute;top:-3px;right:-4px;min-width:19px;height:19px;padding:0 4px;border-radius:12px;background:#f0bd54;color:#32101c;border:1px solid #fff0bd;font:bold 11px Arial,sans-serif;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 5px rgba(0,0,0,.5)}
 .account-menu-panel{position:absolute;right:0;top:56px;width:225px;padding:9px;background:#24141d;border:1px solid var(--gold);border-radius:11px;box-shadow:0 10px 28px rgba(0,0,0,.55)}
 .account-menu-panel button{display:block;width:100%;margin:0;padding:11px 12px;text-align:left;background:transparent;border:0;border-radius:7px;color:#ffe2a0;font: bold 14px Georgia,serif;cursor:pointer}
 .account-menu-panel button:hover,.account-menu-panel button:focus{background:#65152c;color:#fff;outline:1px solid var(--gold)}
@@ -304,6 +306,7 @@
   <button class="account-menu-trigger" id="account-menu-trigger" type="button" aria-label="Open profile menu" aria-haspopup="true" aria-expanded="false">
     <span id="account-menu-fallback" aria-hidden="true">👑</span>
     <img id="account-menu-picture" alt="" hidden>
+    <span id="announcement-unread-badge" class="announcement-unread-badge" aria-label="Unread announcements" hidden>0</span>
   </button>
   <div class="account-menu-panel" id="account-menu-panel" hidden>
     <button type="button" data-account-action="edit">Edit Profile</button>
@@ -779,7 +782,26 @@
   });
 })();
 
-  // Check authentication and email verification
+  // Live unread-announcement count for the account menu
+function startAnnouncementUnreadBadge(){
+  const badge=document.getElementById("announcement-unread-badge");
+  if(!badge||!auth.currentUser)return;
+  const readKey="rcsmp_read_announcements";
+  function refresh(snapshot){
+    let read=[];
+    try{read=JSON.parse(localStorage.getItem(readKey)||"[]")}catch(error){read=[]}
+    const unread=snapshot.docs.filter(doc=>!read.includes(doc.id)).length;
+    badge.textContent=unread>99?"99+":String(unread);
+    badge.hidden=unread===0;
+    badge.setAttribute("aria-label",unread+" unread announcement"+(unread===1?"":"s"));
+  }
+  firebase.firestore().collection("announcements").orderBy("createdAt","desc").onSnapshot(refresh,function(error){
+    console.error("Announcement badge update error:",error);
+    badge.hidden=true;
+  });
+}
+
+// Check authentication and email verification
   auth.onAuthStateChanged(async function(user) {
     if (!user) {
       redirectToLogin("Please sign in to access the member portal.");
@@ -799,6 +821,7 @@
       }
 
       showDashboard(currentUser);
+      startAnnouncementUnreadBadge();
       await loadMemberProfile(currentUser);
       await loadAnnouncements();
 
