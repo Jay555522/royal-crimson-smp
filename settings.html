@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Account Settings | Royal Crimson SMP</title>
+<style>
+*{box-sizing:border-box} :root{--crimson:#a51c3d;--deep:#650c25;--gold:#d6ad57;--light:#ffe2a0;--bg:#12090e;--panel:#24141d;--card:#351b28}
+body{margin:0;background:var(--bg);color:#f8edf0;font-family:Georgia,serif;line-height:1.6}
+header{padding:32px 18px;text-align:center;background:linear-gradient(135deg,var(--deep),var(--crimson));border-bottom:3px solid var(--gold)}
+header h1{margin:0;color:var(--light)}header p{margin:5px 0 0;color:#f8dce3}
+nav{text-align:center;padding:13px;background:#211019;border-bottom:1px solid #68402c}
+nav a{display:inline-block;color:var(--light);text-decoration:none;font-weight:bold;margin:5px 10px}
+main{max-width:850px;margin:30px auto;padding:15px}
+.panel{background:var(--panel);border:1px solid #81502e;border-radius:13px;padding:25px;margin:20px 0}
+h2,h3{color:var(--light)}label{display:block;color:var(--light);font-weight:bold;margin:12px 0 5px}
+input{width:100%;padding:12px;border-radius:7px;border:1px solid #8f6e3c;background:#211820;color:white;font:inherit}
+button,.linkbutton{display:inline-block;background:var(--crimson);color:white;border:1px solid var(--gold);border-radius:7px;padding:11px 17px;font:inherit;cursor:pointer;text-decoration:none;margin:8px 5px 5px 0}
+button:disabled{opacity:.6;cursor:wait}.muted{color:#d8bdc6}.status{color:var(--light);overflow-wrap:anywhere}
+.avatar{width:112px;height:112px;border:2px solid var(--gold);border-radius:50%;object-fit:cover;background:#4a192b;display:flex;align-items:center;justify-content:center;font-size:42px;color:var(--light)}
+.item{background:var(--card);border-left:4px solid var(--gold);padding:16px;border-radius:8px;margin:13px 0}
+.item h3{margin:0 0 6px}.item p{white-space:pre-wrap;overflow-wrap:anywhere}
+footer{text-align:center;padding:24px;color:#d8bdc6;border-top:2px solid var(--gold);margin-top:35px}
+@media(max-width:600px){.panel{padding:18px}header{padding:25px 12px}}
+</style></head>
+<body><header><h1>👑 Royal Crimson SMP</h1><p>Account Settings & Notifications</p></header>
+<nav><a href="member-dashboard.html">Member Dashboard</a><a href="profile.html">My Profile</a></nav>
+<main><section class="panel"><h2>⚙️ Account Settings</h2><p>Signed-in email: <strong id="email" class="status">Checking...</strong></p><p class="muted">To change your password, request a secure password-reset email from Firebase.</p><button id="password">Send Password Reset Email</button><p id="account-status" class="status" role="status"></p></section>
+<section class="panel" id="notifications"><h2>🔔 Announcement Notifications</h2><p>Choose whether this browser should show new-announcement alerts in your Royal Crimson SMP account.</p><label><input id="enabled" type="checkbox" style="width:auto"> Enable announcement notifications on this device</label><p class="muted">This preference and read/unread markers are saved in this browser only for now. No extra emails are sent. A cross-device notification setting requires a small, secure Firestore-rules update.</p><p id="notification-status" class="status" role="status"></p></section>
+<section class="panel"><h2>📢 Announcement Inbox</h2><p class="muted">Official announcements posted by the administration appear here automatically.</p><div id="inbox">Loading announcements...</div></section></main>
+<footer><strong>The Royal Crimson SMP</strong><br>A Community of Kingdoms. A Legacy of Leadership.</footer>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyCJO3ZaNIbPaUGcWNc188lMQu-vxmtJoBE",
+  authDomain: "royal-crimson-smp-fca07.firebaseapp.com",
+  projectId: "royal-crimson-smp-fca07",
+  storageBucket: "royal-crimson-smp-fca07.firebasestorage.app",
+  messagingSenderId: "808848347213",
+  appId: "1:808848347213:web:ecaa27424b84750ae40c04",
+  measurementId: "G-1KH5B89S3X"
+};
+if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth(),db=firebase.firestore(),$=id=>document.getElementById(id);
+const enabledKey="rcsmp_announcement_notifications_enabled",readKey="rcsmp_read_announcements";
+function getRead(){try{return JSON.parse(localStorage.getItem(readKey)||"[]")}catch(e){return []}}
+function setRead(ids){localStorage.setItem(readKey,JSON.stringify(ids))}
+$("enabled").checked=localStorage.getItem(enabledKey)!=="false";
+$("enabled").addEventListener("change",()=>{localStorage.setItem(enabledKey,String($("enabled").checked));$("notification-status").textContent=$("enabled").checked?"Announcement notifications are enabled on this device.":"Announcement notifications are turned off on this device."});
+$("password").addEventListener("click",async()=>{const user=auth.currentUser;if(!user||!user.email){$("account-status").textContent="Please sign in again.";return}$("password").disabled=true;$("account-status").textContent="Sending password-reset email...";try{await auth.sendPasswordResetEmail(user.email);$("account-status").textContent="Password-reset email sent. Check your inbox."}catch(e){$("account-status").textContent=e.message||"Could not send the reset email."}finally{$("password").disabled=false}});
+function render(snapshot){const root=$("inbox");root.innerHTML="";if(snapshot.empty){root.textContent="No announcements have been published yet.";return}const read=getRead();snapshot.forEach(doc=>{const data=doc.data(),item=document.createElement("article");item.className="item";const heading=document.createElement("h3"),message=document.createElement("p"),meta=document.createElement("small"),button=document.createElement("button");heading.textContent=data.title||"Announcement";message.textContent=data.message||"";const isRead=read.includes(doc.id);meta.textContent=isRead?"Read":"Unread";meta.className="status";button.textContent=isRead?"Mark as unread":"Mark as read";button.addEventListener("click",()=>{const current=getRead(),has=current.includes(doc.id);setRead(has?current.filter(x=>x!==doc.id):[...current,doc.id]);render(snapshot)});item.append(heading,message,meta,document.createElement("br"),button);root.appendChild(item)})}
+auth.onAuthStateChanged(async user=>{if(!user){location.replace("member-login.html");return}try{await user.reload();user=auth.currentUser;if(!user||!user.emailVerified){location.replace("member-login.html");return}$("email").textContent=user.email||"Signed-in account";const snap=await db.collection("announcements").orderBy("createdAt","desc").get();render(snap)}catch(e){console.error(e);$("inbox").textContent="Unable to load announcements. Please refresh and try again."}});
+</script></body></html>
