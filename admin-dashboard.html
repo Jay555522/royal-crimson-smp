@@ -569,6 +569,7 @@ footer strong {
   <a href="#kingdoms">Kingdoms</a>
   <a href="member-dashboard.html">Member Dashboard</a>
   <a href="group-chat.html">💬 Open Chat</a>
+  <a href="supreme-admin-dashboard.html" id="supreme-admin-link" hidden>👑 Supreme Administrator Dashboard</a>
 </nav>
 
 <main id="admin-content" style="display:none;">
@@ -1348,6 +1349,8 @@ auth.onAuthStateChanged(async function(user) {
 
     if (token.claims.admin === true && token.claims.email_verified === true) {
       activeAdministratorRole = token.claims.supremeAdmin === true ? "Supreme Administrator" : "Administrator";
+      const supremeAdminLink = document.getElementById("supreme-admin-link");
+      if (supremeAdminLink) supremeAdminLink.hidden = token.claims.supremeAdmin !== true;
       adminContent.style.display = "block";
       accessMessage.style.display = "none";
       document.getElementById("account-menu-wrap").hidden = false;
