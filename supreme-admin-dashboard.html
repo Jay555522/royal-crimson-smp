@@ -93,6 +93,29 @@ footer{text-align:center;color:#d8bdc5;padding:18px}
     </section>
 
     <section class="panel">
+      <h2>Account Restrictions</h2>
+      <p class="muted">Account restrictions are currently managed manually through the trusted Firebase Admin SDK script in Google Cloud Shell. This dashboard section is informational only; it does not contain buttons that pretend to apply account actions.</p>
+      <div class="grid">
+        <div class="tile">
+          <h3>Seven-Day Suspension</h3>
+          <p class="muted">The Cloud Shell script can record a suspension that expires after seven days. Firestore rules use that expiry time when checking protected member actions.</p>
+        </div>
+        <div class="tile">
+          <h3>Permanent Ban</h3>
+          <p class="muted">The Cloud Shell script can record a permanent ban and disable the Firebase Authentication account until the restriction is lifted.</p>
+        </div>
+        <div class="tile">
+          <h3>Restore Access</h3>
+          <p class="muted">The Cloud Shell script can remove a restriction record and restore an account when appropriate.</p>
+        </div>
+      </div>
+      <div class="status warning" style="margin-top:14px">
+        <strong>Important limitation:</strong> The current Cloud Shell script is an administrative tool, not a complete website-wide enforcement system. A seven-day suspension does not yet block every sign-in or every public page. Do not treat the dashboard as showing live restriction status. We must finish and test the website's restriction checks before relying on suspensions for full access control.
+      </div>
+      <p class="muted">The Supreme Administrator account is excluded from restriction actions by the script. Keep the script and all Firebase credentials out of the public website repository.</p>
+    </section>
+
+    <section class="panel">
       <h2>Security & Protection</h2>
       <ul class="muted">
         <li>Access requires a signed-in account with a verified email.</li>
