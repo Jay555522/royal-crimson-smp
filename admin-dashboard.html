@@ -492,6 +492,19 @@ footer strong {
   }
 }
 
+/* Administrator's own profile editor */
+.admin-profile-editor { display:grid; gap:12px; max-width:620px; }
+.admin-profile-editor label { color:var(--light-gold); font-weight:bold; }
+.admin-profile-editor input { margin:0; }
+.admin-profile-avatar {
+  width:112px; height:112px; border:2px solid var(--gold); border-radius:50%;
+  object-fit:cover; background:#4a192b; display:flex; align-items:center;
+  justify-content:center; color:var(--light-gold); font-size:42px; font-weight:bold;
+}
+#admin-profile-status { color:var(--light-gold); overflow-wrap:anywhere; }
+.admin-profile-actions { display:flex; flex-wrap:wrap; gap:8px; }
+.admin-profile-actions button { margin:0; }
+
 .dashboard-editor-section { display: none !important; }
 .editor-mode .dashboard-editor-section:not([hidden]) { display: block !important; }
 .editor-mode nav, .editor-mode footer { display: none !important; }
@@ -535,6 +548,29 @@ footer strong {
       moderate community conversations, and access the kingdom pages
       from one central location.
     </p>
+  </section>
+
+  <section class="panel" id="my-profile">
+    <h2>👤 My Administrator Profile</h2>
+    <p>Update the profile details shown for your administrator account. These changes do not change your administrator permissions.</p>
+    <div class="admin-profile-editor">
+      <div id="admin-profile-avatar-fallback" class="admin-profile-avatar" aria-label="Default Royal Crimson profile picture">👑</div>
+      <img id="admin-profile-picture-preview" class="admin-profile-avatar" alt="Your administrator profile picture" hidden>
+      <label for="admin-profile-username">Website Username</label>
+      <input id="admin-profile-username" type="text" minlength="3" maxlength="20"
+             pattern="[A-Za-z0-9_]{3,20}" placeholder="3–20 letters, numbers, or underscores" required>
+      <label for="admin-profile-minecraft-username">Minecraft Username (Optional)</label>
+      <input id="admin-profile-minecraft-username" type="text" maxlength="32"
+             placeholder="Share your Minecraft username if you want">
+      <label for="admin-profile-picture">Profile Picture (Optional)</label>
+      <input id="admin-profile-picture" type="file" accept="image/png,image/jpeg,image/webp">
+      <small>Choose a PNG, JPG, or WebP picture. It will be resized before saving.</small>
+      <div class="admin-profile-actions">
+        <button id="admin-save-profile-button" type="button">Save My Profile</button>
+        <button id="admin-remove-profile-picture-button" type="button">Remove Profile Picture</button>
+      </div>
+      <p id="admin-profile-status" role="status" aria-live="polite">Loading your profile...</p>
+    </div>
   </section>
 
   <section id="overview" class="overview-grid">
@@ -1007,6 +1043,180 @@ footer strong {
 
 <script>
 
+// ADMINISTRATOR'S OWN PROFILE
+let administratorProfileImage = "";
+
+function showAdministratorProfilePicture(dataUrl) {
+  const preview = document.getElementById("admin-profile-picture-preview");
+  const fallback = document.getElementById("admin-profile-avatar-fallback");
+  if (dataUrl && /^data:image\\/(png|jpeg|webp);base64,/i.test(dataUrl)) {
+    preview.src = dataUrl;
+    preview.hidden = false;
+    fallback.hidden = true;
+  } else {
+    preview.removeAttribute("src");
+    preview.hidden = true;
+    fallback.hidden = false;
+  }
+}
+
+async function loadAdministratorProfile(user) {
+  const status = document.getElementById("admin-profile-status");
+  try {
+    await window.firebaseDbReady;
+    const snapshot = await firebase.firestore().collection("memberProfiles").doc(user.uid).get();
+    const profile = snapshot.exists ? snapshot.data() : {};
+    document.getElementById("admin-profile-username").value =
+      profile.username || user.displayName || "";
+    document.getElementById("admin-profile-minecraft-username").value =
+      profile.minecraftUsername || "";
+    administratorProfileImage = profile.profileImage || "";
+    showAdministratorProfilePicture(administratorProfileImage);
+    status.textContent = profile.username
+      ? "Your administrator profile is loaded."
+      : "Choose your website username and save your profile.";
+  } catch (error) {
+    console.error("Administrator profile load error:", error);
+    status.textContent = "Unable to load your profile. Please refresh and try again.";
+  }
+}
+
+async function compressAdministratorProfileImage(file) {
+  if (!file || !/^image\\/(png|jpeg|webp)$/i.test(file.type)) {
+    throw new Error("Please choose a PNG, JPG, or WebP image.");
+  }
+  if (file.size > 5 * 1024 * 1024) {
+    throw new Error("Please choose an image smaller than 5 MB.");
+  }
+  const sourceUrl = await new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(new Error("The selected image could not be read."));
+    reader.readAsDataURL(file);
+  });
+  const image = await new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => reject(new Error("The selected file is not a readable image."));
+    img.src = sourceUrl;
+  });
+  const maxSide = 256;
+  const scale = Math.min(1, maxSide / Math.max(image.width, image.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round(image.width * scale));
+  canvas.height = Math.max(1, Math.round(image.height * scale));
+  const context = canvas.getContext("2d");
+  context.drawImage(image, 0, 0, canvas.width, canvas.height);
+  let quality = 0.72;
+  let result = canvas.toDataURL("image/jpeg", quality);
+  while (result.length > 80000 && quality > 0.35) {
+    quality -= 0.08;
+    result = canvas.toDataURL("image/jpeg", quality);
+  }
+  if (result.length > 80000) {
+    throw new Error("That picture is too detailed to store. Please choose a smaller or simpler image.");
+  }
+  return result;
+}
+
+document.getElementById("admin-save-profile-button").addEventListener("click", async function() {
+  const button = this;
+  const status = document.getElementById("admin-profile-status");
+  const user = auth.currentUser;
+  const username = document.getElementById("admin-profile-username").value.trim();
+  const minecraftUsername = document.getElementById("admin-profile-minecraft-username").value.trim();
+  const file = document.getElementById("admin-profile-picture").files[0];
+
+  if (!user || !user.emailVerified) {
+    status.textContent = "Please sign in again with your verified administrator account.";
+    return;
+  }
+  if (!/^[A-Za-z0-9_]{3,20}$/.test(username)) {
+    status.textContent = "Website username must be 3–20 letters, numbers, or underscores.";
+    return;
+  }
+  if (minecraftUsername.length > 32) {
+    status.textContent = "Minecraft username must be 32 characters or fewer.";
+    return;
+  }
+
+  button.disabled = true;
+  status.textContent = "Saving your administrator profile...";
+  try {
+    const token = await user.getIdTokenResult(true);
+    if (token.claims.admin !== true || token.claims.email_verified !== true) {
+      throw new Error("Verified administrator access is required.");
+    }
+    await window.firebaseDbReady;
+    const profileRef = firebase.firestore().collection("memberProfiles").doc(user.uid);
+    const existing = await profileRef.get();
+    const updates = {
+      email: user.email,
+      emailVerified: true,
+      username: username,
+      minecraftUsername: minecraftUsername,
+      lastSignInAt: firebase.firestore.FieldValue.serverTimestamp()
+    };
+    if (!existing.exists) {
+      updates.createdAt = firebase.firestore.FieldValue.serverTimestamp();
+    }
+    if (file) {
+      updates.profileImage = await compressAdministratorProfileImage(file);
+    }
+    await profileRef.set(updates, {merge:true});
+    await user.updateProfile({displayName: username});
+    administratorProfileImage = updates.profileImage || administratorProfileImage;
+    showAdministratorProfilePicture(administratorProfileImage);
+    document.getElementById("admin-profile-picture").value = "";
+    status.textContent = "Your administrator profile has been saved!";
+    await loadMemberAccounts();
+  } catch (error) {
+    console.error("Administrator profile save error:", error);
+    status.textContent = error.message || "Unable to save your profile. Please try again.";
+  } finally {
+    button.disabled = false;
+  }
+});
+
+document.getElementById("admin-remove-profile-picture-button").addEventListener("click", async function() {
+  const button = this;
+  const status = document.getElementById("admin-profile-status");
+  const user = auth.currentUser;
+  if (!user || !user.emailVerified) {
+    status.textContent = "Please sign in again with your verified administrator account.";
+    return;
+  }
+  button.disabled = true;
+  status.textContent = "Removing your profile picture...";
+  try {
+    const token = await user.getIdTokenResult(true);
+    if (token.claims.admin !== true || token.claims.email_verified !== true) {
+      throw new Error("Verified administrator access is required.");
+    }
+    await window.firebaseDbReady;
+    const profileRef = firebase.firestore().collection("memberProfiles").doc(user.uid);
+    const existing = await profileRef.get();
+    if (!existing.exists) {
+      status.textContent = "There is no saved profile picture to remove yet.";
+      return;
+    }
+    await profileRef.update({
+      profileImage: firebase.firestore.FieldValue.delete(),
+      lastSignInAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+    administratorProfileImage = "";
+    document.getElementById("admin-profile-picture").value = "";
+    showAdministratorProfilePicture("");
+    status.textContent = "Your profile picture has been removed.";
+    await loadMemberAccounts();
+  } catch (error) {
+    console.error("Administrator profile picture removal error:", error);
+    status.textContent = error.message || "Unable to remove your profile picture. Please try again.";
+  } finally {
+    button.disabled = false;
+  }
+});
+
 // VERIFY VERIFIED ADMINISTRATOR ACCESS
 auth.onAuthStateChanged(async function(user) {
   const accessMessage = document.getElementById("access-message");
@@ -1035,6 +1245,7 @@ auth.onAuthStateChanged(async function(user) {
       adminContent.style.display = "block";
       accessMessage.style.display = "none";
 
+      loadAdministratorProfile(currentUser);
       loadAnnouncements();
       loadMemberAccounts();
       loadHomepageEditor();
@@ -1339,10 +1550,14 @@ async function loadMemberAccounts() {
       });
     });
 
+    const adminProfileDoc = snapshot.docs.find(doc => doc.id === currentAdmin.uid);
+    const adminProfileData = adminProfileDoc ? adminProfileDoc.data() : {};
     const adminAccount = {
       profileId: currentAdmin.uid,
       email: currentAdmin.email || "Email unavailable",
-      username: currentAdmin.displayName || "",
+      username: adminProfileData.username || currentAdmin.displayName || "",
+      minecraftUsername: adminProfileData.minecraftUsername || "",
+      profileImage: adminProfileData.profileImage || "",
       emailVerified: currentAdmin.emailVerified === true,
       role: activeAdministratorRole,
       isCurrentAdmin: true,
