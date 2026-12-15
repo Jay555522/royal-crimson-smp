@@ -813,8 +813,13 @@ footer strong {
         type="search"
         id="member-account-search"
         placeholder="🔍 Search by email or username..."
-        aria-label="Search verified accounts by email or username"
+        aria-label="Search accounts by email or username"
       >
+      <select id="member-account-verification-filter" aria-label="Filter accounts by email verification">
+        <option value="all">All Accounts</option>
+        <option value="verified">Verified</option>
+        <option value="unverified">Awaiting Verification</option>
+      </select>
       <button type="button" id="refresh-member-accounts">↻ Refresh Accounts</button>
     </div>
 
@@ -1533,8 +1538,8 @@ async function loadMemberAccounts() {
     snapshot.forEach(function(doc) {
       const data = doc.data();
 
-      // Only show profiles explicitly marked as email-verified.
-      if (data.emailVerified !== true || doc.id === currentAdmin.uid) return;
+      // Include every saved member profile, including those awaiting email verification.
+      if (doc.id === currentAdmin.uid) return;
 
       verifiedMembers.push({
         profileId: doc.id,
@@ -1542,7 +1547,7 @@ async function loadMemberAccounts() {
         username: data.username || data.displayName || data.name || "",
         minecraftUsername: data.minecraftUsername || "",
         profileImage: data.profileImage || "",
-        emailVerified: true,
+        emailVerified: data.emailVerified === true,
         role: "Member",
         isCurrentAdmin: false,
         createdAt: data.createdAt || null,
@@ -1569,9 +1574,12 @@ async function loadMemberAccounts() {
 
     memberAccountsData = [adminAccount, ...verifiedMembers];
 
+    const verifiedCount = memberAccountsData.filter(account => account.emailVerified).length;
+    const awaitingCount = memberAccountsData.filter(account => !account.emailVerified).length;
     status.textContent =
-      "Verified accounts shown: " + memberAccountsData.length +
-      " (including the administrator currently signed in).";
+      "Saved accounts shown: " + memberAccountsData.length +
+      " (including the administrator currently signed in). " +
+      "Verified: " + verifiedCount + ". Awaiting verification: " + awaitingCount + ".";
 
     document.getElementById("member-total").textContent =
       memberAccountsData.length;
@@ -1594,13 +1602,18 @@ function displayMemberAccounts() {
   const list = document.getElementById("member-account-list");
   const searchInput = document.getElementById("member-account-search");
   const searchText = searchInput.value.toLowerCase().trim();
+  const verificationFilter = document.getElementById("member-account-verification-filter").value;
 
   list.textContent = "";
 
   const filteredAccounts = memberAccountsData.filter(function(account) {
-    return account.email.toLowerCase().includes(searchText) ||
+    const matchesSearch = account.email.toLowerCase().includes(searchText) ||
       String(account.username || "").toLowerCase().includes(searchText) ||
       String(account.minecraftUsername || "").toLowerCase().includes(searchText);
+    const matchesVerification = verificationFilter === "all" ||
+      (verificationFilter === "verified" && account.emailVerified) ||
+      (verificationFilter === "unverified" && !account.emailVerified);
+    return matchesSearch && matchesVerification;
   });
 
   if (filteredAccounts.length === 0) {
@@ -1621,7 +1634,7 @@ function displayMemberAccounts() {
 
     const verificationBadge = document.createElement("span");
     verificationBadge.className = "member-account-badge";
-    verificationBadge.textContent = "Email verified";
+    verificationBadge.textContent = account.emailVerified ? "Email verified" : "Awaiting verification";
 
     const heading = document.createElement("h3");
     heading.textContent = account.email;
@@ -1763,6 +1776,9 @@ document.getElementById("close-member-account-details")
 
 document.getElementById("member-account-search")
   .addEventListener("input", displayMemberAccounts);
+
+document.getElementById("member-account-verification-filter")
+  .addEventListener("change", displayMemberAccounts);
 
 document.getElementById("refresh-member-accounts")
   .addEventListener("click", async function() {
