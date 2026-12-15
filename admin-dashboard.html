@@ -1049,7 +1049,7 @@ let administratorProfileImage = "";
 function showAdministratorProfilePicture(dataUrl) {
   const preview = document.getElementById("admin-profile-picture-preview");
   const fallback = document.getElementById("admin-profile-avatar-fallback");
-  if (dataUrl && /^data:image\\/(png|jpeg|webp);base64,/i.test(dataUrl)) {
+  if (dataUrl && /^data:image\/(png|jpeg|webp);base64,/i.test(dataUrl)) {
     preview.src = dataUrl;
     preview.hidden = false;
     fallback.hidden = true;
@@ -1082,7 +1082,7 @@ async function loadAdministratorProfile(user) {
 }
 
 async function compressAdministratorProfileImage(file) {
-  if (!file || !/^image\\/(png|jpeg|webp)$/i.test(file.type)) {
+  if (!file || !/^image\/(png|jpeg|webp)$/i.test(file.type)) {
     throw new Error("Please choose a PNG, JPG, or WebP image.");
   }
   if (file.size > 5 * 1024 * 1024) {
