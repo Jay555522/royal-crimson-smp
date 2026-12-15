@@ -163,6 +163,23 @@
     }
     #profile-status { color: var(--light-gold); overflow-wrap: anywhere; }
 
+    .application-form { display:grid; gap:12px; max-width:700px; }
+    .application-form label { color:var(--light-gold); font-weight:bold; }
+    .application-form input, .application-form textarea {
+      width:100%; padding:12px; border-radius:7px; border:1px solid #8f6e3c;
+      background:#211820; color:white; font:inherit;
+    }
+    .application-form textarea { min-height:130px; resize:vertical; }
+    .application-status {
+      padding:14px; border:1px solid var(--gold); border-radius:8px;
+      background:#351b28; color:var(--light-gold); overflow-wrap:anywhere;
+    }
+    .application-status.pending { border-color:#d6ad57; }
+    .application-status.approved { border-color:#69b887; }
+    .application-status.rejected { border-color:#d87575; }
+    #administrator-application-feedback { color:var(--light-gold); }
+
+
     .kingdom-grid, .community-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
@@ -387,6 +404,23 @@
       <button class="profile-action" id="remove-profile-picture-button" type="button">Remove Profile Picture</button>
       <p id="profile-status" role="status" aria-live="polite">Loading your profile...</p>
     </div>
+  </section>
+
+  <section class="panel" id="administrator-application">
+    <h2>👑 Administrator Application</h2>
+    <p>Interested in helping manage the Royal Crimson SMP website and community? You may submit one application for review by the Supreme Administrator.</p>
+    <p class="muted">Applications are reviewed individually. Submitting an application does not guarantee administrator access. Once submitted, an application cannot be edited, deleted, or submitted again, including after a rejection.</p>
+    <div id="administrator-application-current" class="application-status" hidden aria-live="polite"></div>
+    <form id="administrator-application-form" class="application-form">
+      <label for="administrator-application-username">Your Website Username</label>
+      <input id="administrator-application-username" type="text" minlength="3" maxlength="20"
+        pattern="[A-Za-z0-9_]{3,20}" required>
+      <label for="administrator-application-reason">Why would you like to become an administrator?</label>
+      <textarea id="administrator-application-reason" maxlength="1000" required
+        placeholder="Tell us about your experience, how you would help the community, and why you are interested."></textarea>
+      <button class="profile-action" id="administrator-application-submit" type="submit">Submit Administrator Application</button>
+      <p id="administrator-application-feedback" role="status" aria-live="polite"></p>
+    </form>
   </section>
 
   <section class="panel" id="groups">
@@ -801,7 +835,106 @@ function startAnnouncementUnreadBadge(){
   });
 }
 
-// Check authentication and email verification
+// ADMINISTRATOR APPLICATION
+  async function loadAdministratorApplication(user) {
+    const form = document.getElementById("administrator-application-form");
+    const current = document.getElementById("administrator-application-current");
+    const feedback = document.getElementById("administrator-application-feedback");
+    const usernameInput = document.getElementById("administrator-application-username");
+
+    form.hidden = true;
+    current.hidden = false;
+    current.className = "application-status";
+    current.textContent = "Checking your application status...";
+
+    try {
+      const profileSnapshot = await db.collection("memberProfiles").doc(user.uid).get();
+      const profile = profileSnapshot.exists ? profileSnapshot.data() : {};
+      usernameInput.value = profile.username || user.displayName || "";
+
+      const requestSnapshot = await db.collection("administratorRequests").doc(user.uid).get();
+
+      if (requestSnapshot.exists) {
+        const application = requestSnapshot.data() || {};
+        const status = String(application.status || "submitted").toLowerCase();
+        current.className = "application-status " + status;
+        if (status === "pending") {
+          current.textContent = "Application received. Status: PENDING REVIEW. The Supreme Administrator will review your application.";
+        } else if (status === "approved") {
+          current.textContent = "Your administrator application has been APPROVED. Your account permissions will be updated through the secure administrator process.";
+        } else if (status === "rejected") {
+          current.textContent = "Your administrator application was REJECTED. Under Royal Crimson SMP policy, rejected applications cannot be submitted again.";
+        } else {
+          current.textContent = "An administrator application already exists for your account. Contact the Supreme Administrator if you have questions.";
+        }
+        return;
+      }
+
+      current.hidden = true;
+      form.hidden = false;
+      feedback.textContent = "You have not submitted an administrator application.";
+    } catch (error) {
+      console.error("Administrator application status error:", error);
+      current.hidden = false;
+      current.className = "application-status";
+      current.textContent = "We couldn't check your application status. Please refresh the page and try again.";
+    }
+  }
+
+  document.getElementById("administrator-application-form").addEventListener("submit", async function(event) {
+    event.preventDefault();
+    const user = auth.currentUser;
+    const button = document.getElementById("administrator-application-submit");
+    const feedback = document.getElementById("administrator-application-feedback");
+    const username = document.getElementById("administrator-application-username").value.trim();
+    const reason = document.getElementById("administrator-application-reason").value.trim();
+
+    if (!user || !user.emailVerified) {
+      feedback.textContent = "Please sign in with your verified member account again.";
+      return;
+    }
+    if (!/^[A-Za-z0-9_]{3,20}$/.test(username)) {
+      feedback.textContent = "Enter a valid website username using 3–20 letters, numbers, or underscores.";
+      return;
+    }
+    if (!reason || reason.length > 1000) {
+      feedback.textContent = "Please provide a reason of up to 1,000 characters.";
+      return;
+    }
+
+    button.disabled = true;
+    feedback.textContent = "Submitting your application...";
+    try {
+      const requestRef = db.collection("administratorRequests").doc(user.uid);
+      const existing = await requestRef.get();
+      if (existing.exists) {
+        await loadAdministratorApplication(user);
+        feedback.textContent = "An application already exists for your account. A second application is not allowed.";
+        return;
+      }
+
+      await requestRef.set({
+        uid: user.uid,
+        username: username,
+        reason: reason,
+        status: "pending",
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+
+      document.getElementById("administrator-application-reason").value = "";
+      await loadAdministratorApplication(user);
+      feedback.textContent = "Your application was submitted successfully.";
+    } catch (error) {
+      console.error("Administrator application submission error:", error);
+      feedback.textContent = error.code === "permission-denied"
+        ? "Your application could not be submitted. Your account may not meet the application requirements, or an application may already exist."
+        : (error.message || "Unable to submit your application. Please try again.");
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  // Check authentication and email verification
   auth.onAuthStateChanged(async function(user) {
     if (!user) {
       redirectToLogin("Please sign in to access the member portal.");
@@ -823,6 +956,7 @@ function startAnnouncementUnreadBadge(){
       showDashboard(currentUser);
       startAnnouncementUnreadBadge();
       await loadMemberProfile(currentUser);
+      await loadAdministratorApplication(currentUser);
       await loadAnnouncements();
 
     } catch (error) {
