@@ -282,10 +282,38 @@
       .panel { padding: 19px; }
       .welcome { padding: 30px 17px; }
     }
+  
+/* Crimson-and-gold account dropdown */
+.account-menu-wrap{position:fixed;top:14px;right:16px;z-index:1000;font-family:Georgia,serif}
+.account-menu-trigger{width:48px;height:48px;border:2px solid var(--gold);border-radius:50%;background:#351321;color:var(--light-gold);display:flex;align-items:center;justify-content:center;cursor:pointer;overflow:hidden;font-size:23px;box-shadow:0 3px 12px rgba(0,0,0,.45)}
+.account-menu-trigger img{width:100%;height:100%;object-fit:cover}
+.account-menu-panel{position:absolute;right:0;top:56px;width:225px;padding:9px;background:#24141d;border:1px solid var(--gold);border-radius:11px;box-shadow:0 10px 28px rgba(0,0,0,.55)}
+.account-menu-panel button{display:block;width:100%;margin:0;padding:11px 12px;text-align:left;background:transparent;border:0;border-radius:7px;color:#ffe2a0;font: bold 14px Georgia,serif;cursor:pointer}
+.account-menu-panel button:hover,.account-menu-panel button:focus{background:#65152c;color:#fff;outline:1px solid var(--gold)}
+.account-menu-divider{height:1px;background:#81502e;margin:6px 3px}
+.account-menu-status{padding:5px 9px 7px;color:#ffe2a0;font-size:12px;line-height:1.4;overflow-wrap:anywhere}
+@media(max-width:600px){.account-menu-wrap{top:9px;right:9px}.account-menu-trigger{width:42px;height:42px}.account-menu-panel{top:49px}}
+
   </style>
 </head>
 
 <body>
+
+<div class="account-menu-wrap" id="account-menu-wrap" hidden>
+  <button class="account-menu-trigger" id="account-menu-trigger" type="button" aria-label="Open profile menu" aria-haspopup="true" aria-expanded="false">
+    <span id="account-menu-fallback" aria-hidden="true">👑</span>
+    <img id="account-menu-picture" alt="" hidden>
+  </button>
+  <div class="account-menu-panel" id="account-menu-panel" hidden>
+    <button type="button" data-account-action="edit">Edit Profile</button>
+    <button type="button" data-account-action="settings">Account Settings</button>
+    <button type="button" data-account-action="password">Change Password</button>
+    <div class="account-menu-divider"></div>
+    <button type="button" data-account-action="signout">Sign Out</button>
+    <div class="account-menu-status" id="account-menu-status" role="status" aria-live="polite"></div>
+  </div>
+</div>
+
 
 <header>
   <h1>👑 Royal Crimson SMP</h1>
@@ -499,6 +527,7 @@
     memberContent.hidden = false;
     memberNav.hidden = false;
     memberFooter.hidden = false;
+    document.getElementById("account-menu-wrap").hidden = false;
     memberEmail.textContent = user.email || "Member";
   }
 
@@ -568,6 +597,7 @@
       preview.hidden = true;
       fallback.hidden = false;
     }
+    if(window.updateAccountMenuPicture) window.updateAccountMenuPicture(dataUrl);
   }
 
   async function loadMemberProfile(user) {
@@ -698,6 +728,55 @@
       status.textContent = "Unable to remove the picture. Please try again.";
     }
   });
+
+
+// Profile dropdown controls
+(function setupAccountDropdown(){
+  const wrap=document.getElementById("account-menu-wrap");
+  const trigger=document.getElementById("account-menu-trigger");
+  const panel=document.getElementById("account-menu-panel");
+  const status=document.getElementById("account-menu-status");
+  const picture=document.getElementById("account-menu-picture");
+  const fallback=document.getElementById("account-menu-fallback");
+  if(!wrap||!trigger||!panel)return;
+  function setPicture(dataUrl){
+    if(dataUrl&&/^data:image\/(png|jpeg|webp);base64,/i.test(dataUrl)){
+      picture.src=dataUrl;picture.hidden=false;fallback.hidden=true;
+    }else{picture.removeAttribute("src");picture.hidden=true;fallback.hidden=false;}
+  }
+  window.updateAccountMenuPicture=setPicture;
+  trigger.addEventListener("click",function(){
+    panel.hidden=!panel.hidden;
+    trigger.setAttribute("aria-expanded",String(!panel.hidden));
+  });
+  document.addEventListener("click",function(event){
+    if(!wrap.contains(event.target)){panel.hidden=true;trigger.setAttribute("aria-expanded","false");}
+  });
+  document.addEventListener("keydown",function(event){
+    if(event.key==="Escape"){panel.hidden=true;trigger.setAttribute("aria-expanded","false");}
+  });
+  panel.querySelectorAll("[data-account-action]").forEach(function(button){
+    button.addEventListener("click",async function(){
+      const action=button.getAttribute("data-account-action");
+      if(action==="edit"){
+        document.getElementById("profile-settings").scrollIntoView({behavior:"smooth",block:"start"});
+        const field=document.getElementById("profile-username");if(field)field.focus({preventScroll:true});
+        panel.hidden=true;trigger.setAttribute("aria-expanded","false");
+      }else if(action==="settings"){
+        document.getElementById("account").scrollIntoView({behavior:"smooth",block:"start"});
+        panel.hidden=true;trigger.setAttribute("aria-expanded","false");
+      }else if(action==="password"){
+        const user=auth.currentUser;
+        if(!user||!user.email){status.textContent="A signed-in account email could not be found.";return;}
+        status.textContent="Sending a password-reset email...";
+        try{await auth.sendPasswordResetEmail(user.email);status.textContent="Password-reset email sent to "+user.email+". Check your inbox."}
+        catch(error){console.error("Password reset request failed:",error);status.textContent=error.message||"Unable to send the password-reset email."}
+      }else if(action==="signout"){
+        document.getElementById("logout-button").click();
+      }
+    });
+  });
+})();
 
   // Check authentication and email verification
   auth.onAuthStateChanged(async function(user) {
