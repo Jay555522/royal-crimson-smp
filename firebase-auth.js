@@ -102,7 +102,7 @@ window.firebaseDbReady = firestoreReady;
 // CREATE MEMBER PROFILE
 // ==========================================
 
-async function saveMemberProfile(user) {
+async function saveMemberProfile(user, onStage) {
   if (!user || !user.emailVerified) {
     return;
   }
@@ -113,6 +113,9 @@ async function saveMemberProfile(user) {
     .collection("memberProfiles")
     .doc(user.uid);
 
+  if (typeof onStage === "function") {
+    onStage("reading your member profile");
+  }
   const profile = await profileRef.get();
 
   const profileUpdates = {
@@ -125,10 +128,16 @@ async function saveMemberProfile(user) {
     profileUpdates.createdAt =
       firebase.firestore.FieldValue.serverTimestamp();
     if (user.displayName) profileUpdates.username = user.displayName;
+    if (typeof onStage === "function") {
+      onStage("creating your member profile");
+    }
     await profileRef.set(profileUpdates);
     console.log("Member profile created!");
   } else {
     // Keep registration date and member-selected profile details unchanged.
+    if (typeof onStage === "function") {
+      onStage("updating your member profile");
+    }
     await profileRef.update(profileUpdates);
     console.log("Verified member profile refreshed!");
   }
@@ -219,8 +228,9 @@ if (loginForm) {
       }
 
       // SAVE MEMBER PROFILE
-      loginStage = "reading or creating your member profile";
-      await saveMemberProfile(user);
+      await saveMemberProfile(user, stage => {
+        loginStage = stage;
+      });
       loginStage = "updating your latest sign-in time";
       await updateMemberLastSignIn(user);
 
@@ -233,7 +243,8 @@ if (loginForm) {
 
       alert(
         "Unable to sign in while " + loginStage + ":\n\n" +
-        error.message
+        error.message +
+        (error.code ? "\n\nFirebase error code: " + error.code : "")
       );
     }
   });
