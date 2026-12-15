@@ -82,6 +82,17 @@ footer{text-align:center;color:#d8bdc5;padding:18px}
       <div id="member-review-list" aria-live="polite"></div>
     </section>
 
+
+    <section class="panel" id="administrator-applications">
+      <h2>Administrator Approval Center</h2>
+      <p class="muted">Review applications submitted by verified members. This page displays applications but does not grant permissions. Approvals and rejections must be finalized through the trusted Firebase Admin SDK process.</p>
+      <div class="actions" style="margin:12px 0">
+        <button id="refresh-administrator-applications" type="button">Refresh Applications</button>
+      </div>
+      <div id="application-review-status" class="status" role="status" aria-live="polite">Applications have not loaded yet.</div>
+      <div id="administrator-application-list" aria-live="polite"></div>
+    </section>
+
     <section class="panel">
       <h2>Administrator Management</h2>
       <p class="muted">This area is reserved for the administrator directory and permission-change review process.</p>
@@ -89,7 +100,7 @@ footer{text-align:center;color:#d8bdc5;padding:18px}
       Firebase Authentication custom claims cannot safely be changed by webpage code. Promoting or removing an administrator must be performed by a trusted Firebase Admin SDK process. This dashboard will not offer browser-side buttons that could grant or remove administrator privileges insecurely.</div>
       <div id="directory-status" class="status" aria-live="polite">Administrator directory is waiting for its secure Firestore connection.</div>
       <div id="administrator-directory-list" aria-live="polite"></div>
-      <p class="muted">Members do not apply through this page. They must contact you directly and complete an interview. You alone decide whether to approve a promotion.</p>
+      <p class="muted">Members submit applications through the Member Dashboard. You alone decide whether to approve or reject an application. The trusted Admin SDK process records that decision and manages role permissions.</p>
     </section>
 
     <section class="panel">
@@ -150,6 +161,8 @@ footer{text-align:center;color:#d8bdc5;padding:18px}
   const directoryList=document.getElementById("administrator-directory-list");
   const memberReviewStatus=document.getElementById("member-review-status");
   const memberReviewList=document.getElementById("member-review-list");
+  const applicationReviewStatus=document.getElementById("application-review-status");
+  const applicationList=document.getElementById("administrator-application-list");
   let memberReviewData=[];
   function deny(message){
     loading.hidden=true;
@@ -180,6 +193,7 @@ footer{text-align:center;color:#d8bdc5;padding:18px}
       content.hidden=false;
       await loadAdministratorDirectory();
       await loadMemberReview();
+      await loadAdministratorApplications();
     }catch(error){
       console.error("Supreme Administrator access check failed:",error);
       deny("We could not verify your permissions. Please sign in again and retry.");
@@ -251,6 +265,45 @@ footer{text-align:center;color:#d8bdc5;padding:18px}
     }
   }
 
+
+  async function loadAdministratorApplications(){
+    applicationReviewStatus.textContent="Loading administrator applications...";
+    applicationList.textContent="";
+    try{
+      await window.firebaseDbReady;
+      const snapshot=await firebase.firestore()
+        .collection("administratorRequests")
+        .orderBy("createdAt","desc")
+        .get();
+      if(snapshot.empty){
+        applicationReviewStatus.textContent="No administrator applications have been submitted.";
+        return;
+      }
+      applicationReviewStatus.textContent="Applications received: "+snapshot.size+". Review each application below.";
+      snapshot.forEach(function(doc){
+        const data=doc.data()||{};
+        const item=document.createElement("article");
+        item.className="directory-item";
+        const heading=document.createElement("h3");
+        heading.textContent=data.username||"Application without a username";
+        const status=document.createElement("p");
+        status.textContent="Status: "+(data.status||"Unknown");
+        const uid=document.createElement("p");
+        uid.textContent="Firebase account ID: "+doc.id;
+        const reason=document.createElement("p");
+        reason.textContent="Reason for applying: "+(data.reason||"No reason supplied");
+        reason.style.whiteSpace="pre-wrap";
+        const submitted=document.createElement("p");
+        submitted.textContent="Submitted: "+formatReviewDate(data.createdAt);
+        item.append(heading,status,uid,reason,submitted);
+        applicationList.appendChild(item);
+      });
+    }catch(error){
+      console.error("Administrator application load error:",error);
+      applicationReviewStatus.textContent="Unable to load applications. Confirm that the administratorRequests read rule is published for the Supreme Administrator, then refresh.";
+    }
+  }
+
   function formatReviewDate(value){
     if(!value) return "Not recorded";
     const date=value.toDate ? value.toDate() : value instanceof Date ? value : null;
@@ -287,6 +340,11 @@ footer{text-align:center;color:#d8bdc5;padding:18px}
       memberReviewList.appendChild(item);
     });
   }
+
+  document.getElementById("refresh-administrator-applications").addEventListener("click",async function(){
+    this.disabled=true;
+    try{await loadAdministratorApplications();}finally{this.disabled=false;}
+  });
 
   document.getElementById("member-review-search").addEventListener("input",renderMemberReview);
   document.getElementById("member-review-filter").addEventListener("change",renderMemberReview);
