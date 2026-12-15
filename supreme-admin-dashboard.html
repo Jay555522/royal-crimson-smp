@@ -29,6 +29,9 @@ main{max-width:1100px;margin:28px auto;padding:0 16px 35px}
 .warning{border-color:#b98a43}
 .actions{display:flex;gap:10px;flex-wrap:wrap}
 #dashboard-content[hidden],#access-denied[hidden]{display:none}
+.directory-item{background:rgba(65,24,40,.9);border:1px solid var(--border);border-radius:10px;padding:15px;margin:12px 0;overflow-wrap:anywhere}
+.directory-item h3{margin:0 0 7px;color:var(--pale)}
+.directory-item p{margin:5px 0;line-height:1.5}
 footer{text-align:center;color:#d8bdc5;padding:18px}
 </style>
 </head>
@@ -70,7 +73,9 @@ footer{text-align:center;color:#d8bdc5;padding:18px}
       <p class="muted">This area is reserved for the administrator directory and permission-change review process.</p>
       <div class="status warning"><strong>Secure setup in progress.</strong><br>
       Firebase Authentication custom claims cannot safely be changed by webpage code. Promoting or removing an administrator must be performed by a trusted Firebase Admin SDK process. This dashboard will not offer browser-side buttons that could grant or remove administrator privileges insecurely.</div>
-      <p id="directory-status" class="muted">Administrator directory: not connected yet. No administrator roles have been changed by this page.</p>
+      <div id="directory-status" class="status" aria-live="polite">Administrator directory is waiting for its secure Firestore connection.</div>
+      <div id="administrator-directory-list" aria-live="polite"></div>
+      <p class="muted">Members do not apply through this page. They must contact you directly and complete an interview. You alone decide whether to approve a promotion.</p>
     </section>
 
     <section class="panel">
@@ -104,6 +109,8 @@ footer{text-align:center;color:#d8bdc5;padding:18px}
   const denied=document.getElementById("access-denied");
   const deniedMessage=document.getElementById("denied-message");
   const emailLabel=document.getElementById("signed-in-email");
+  const directoryStatus=document.getElementById("directory-status");
+  const directoryList=document.getElementById("administrator-directory-list");
   function deny(message){
     loading.hidden=true;
     content.hidden=true;
@@ -131,11 +138,45 @@ footer{text-align:center;color:#d8bdc5;padding:18px}
       loading.hidden=true;
       denied.hidden=true;
       content.hidden=false;
+      await loadAdministratorDirectory();
     }catch(error){
       console.error("Supreme Administrator access check failed:",error);
       deny("We could not verify your permissions. Please sign in again and retry.");
     }
   });
+  async function loadAdministratorDirectory(){
+    directoryStatus.textContent="Loading the protected administrator directory...";
+    directoryList.textContent="";
+    try{
+      await window.firebaseDbReady;
+      const snapshot=await firebase.firestore()
+        .collection("administratorDirectory")
+        .orderBy("displayName")
+        .get();
+      if(snapshot.empty){
+        directoryStatus.textContent="The secure directory is connected, but no administrator records have been added yet. The directory will populate after the trusted account-sync step.";
+        return;
+      }
+      directoryStatus.textContent="Administrators listed: "+snapshot.size;
+      snapshot.forEach(function(doc){
+        const data=doc.data()||{};
+        const item=document.createElement("article");
+        item.className="directory-item";
+        const heading=document.createElement("h3");
+        heading.textContent=data.displayName||"Administrator";
+        const email=document.createElement("p");
+        email.textContent="Email: "+(data.email||"Not recorded");
+        const role=document.createElement("p");
+        role.textContent="Role: "+(data.role||"Administrator");
+        item.append(heading,email,role);
+        directoryList.appendChild(item);
+      });
+    }catch(error){
+      console.error("Administrator directory load error:",error);
+      directoryStatus.textContent="The directory could not be loaded. Confirm that the Supreme Administrator Firestore read rule has been published, then refresh this page.";
+    }
+  }
+
   document.getElementById("logout-button").addEventListener("click",async function(){
     const button=this;
     button.disabled=true;
