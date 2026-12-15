@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Supreme Administrator control center for the Royal Crimson SMP.">
+<title>Supreme Administrator | Royal Crimson SMP</title>
+<style>
+*{box-sizing:border-box}
+:root{--crimson:#a51c3d;--deep:#650c25;--gold:#d6ad57;--pale:#ffe2a0;--panel:rgba(29,15,23,.95);--border:#81502e}
+body{margin:0;min-height:100vh;font-family:Georgia,serif;color:#f8edf0;background:linear-gradient(rgba(12,7,12,.78),rgba(12,7,12,.9)),url("images/royal-login-background.png") center/cover fixed,#12090e}
+header{text-align:center;padding:38px 18px 28px;background:linear-gradient(135deg,rgba(65,7,25,.97),rgba(145,20,52,.94));border-bottom:3px solid var(--gold)}
+header h1{margin:0;color:var(--pale);font-size:clamp(25px,5vw,38px);text-shadow:0 3px 10px #000}
+header p{color:#f4d8a0;margin-bottom:0}
+nav{display:flex;justify-content:center;flex-wrap:wrap;gap:9px;padding:13px;background:rgba(24,10,17,.98);border-bottom:1px solid var(--gold)}
+nav a,button{color:#fff;background:var(--crimson);border:1px solid var(--gold);border-radius:8px;padding:10px 15px;text-decoration:none;font-weight:bold;cursor:pointer}
+nav a:hover,button:hover{background:#c02b4e}
+main{max-width:1100px;margin:28px auto;padding:0 16px 35px}
+.panel{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:23px;margin:18px 0;box-shadow:0 7px 22px #0006}
+.panel h2{color:var(--gold);margin-top:0;border-bottom:1px solid var(--border);padding-bottom:11px}
+.welcome{text-align:center;border-color:var(--gold);background:linear-gradient(135deg,rgba(53,19,33,.97),rgba(100,21,44,.97))}
+.welcome h2{border:0;color:var(--pale);font-size:28px}
+.role{display:inline-block;border:1px solid var(--gold);border-radius:99px;padding:7px 13px;color:var(--pale);font-weight:bold}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.tile{background:rgba(65,24,40,.9);border:1px solid var(--border);border-radius:11px;padding:17px}
+.tile h3{margin-top:0;color:var(--pale)}
+.muted{color:#e3cbd2;line-height:1.65}
+.status{padding:13px;border-radius:9px;background:#24131b;border:1px solid var(--border);line-height:1.6;overflow-wrap:anywhere}
+.warning{border-color:#b98a43}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+#dashboard-content[hidden],#access-denied[hidden]{display:none}
+footer{text-align:center;color:#d8bdc5;padding:18px}
+</style>
+</head>
+<body>
+<header>
+  <h1>THE ROYAL CRIMSON SMP</h1>
+  <p>Supreme Administrator Control Center</p>
+</header>
+<nav>
+  <a href="admin-dashboard.html">Administrator Dashboard</a>
+  <a href="index.html">Public Homepage</a>
+</nav>
+<main>
+  <section id="loading" class="panel"><p>Verifying Supreme Administrator access...</p></section>
+  <section id="access-denied" class="panel" hidden>
+    <h2>Access Restricted</h2>
+    <p id="denied-message" class="muted">This page is reserved for the verified Supreme Administrator account.</p>
+    <div class="actions"><a href="admin-login.html">Administrator Sign In</a><a href="index.html">Return Home</a></div>
+  </section>
+  <div id="dashboard-content" hidden>
+    <section class="panel welcome">
+      <h2>Supreme Administrator</h2>
+      <p class="muted">The highest level of authority for the Royal Crimson SMP website.</p>
+      <div class="role">SUPREME ADMINISTRATOR ACCESS VERIFIED</div>
+      <p id="signed-in-email" class="muted"></p>
+    </section>
+
+    <section class="panel">
+      <h2>Supreme Authority Overview</h2>
+      <div class="grid">
+        <div class="tile"><h3>Administrator Oversight</h3><p class="muted">Review administrator access and maintain the official list of people trusted to manage the server website.</p></div>
+        <div class="tile"><h3>Member Accounts</h3><p class="muted">Continue to the existing account directory to review member profiles and email-verification status.</p><a href="admin-dashboard.html#member-accounts">Open Member Accounts</a></div>
+        <div class="tile"><h3>Website & Announcements</h3><p class="muted">The existing administrator dashboard remains the place to manage published announcements and kingdom website information.</p><a href="admin-dashboard.html">Open Website Administration</a></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Administrator Management</h2>
+      <p class="muted">This area is reserved for the administrator directory and permission-change review process.</p>
+      <div class="status warning"><strong>Secure setup in progress.</strong><br>
+      Firebase Authentication custom claims cannot safely be changed by webpage code. Promoting or removing an administrator must be performed by a trusted Firebase Admin SDK process. This dashboard will not offer browser-side buttons that could grant or remove administrator privileges insecurely.</div>
+      <p id="directory-status" class="muted">Administrator directory: not connected yet. No administrator roles have been changed by this page.</p>
+    </section>
+
+    <section class="panel">
+      <h2>Security & Protection</h2>
+      <ul class="muted">
+        <li>Access requires a signed-in account with a verified email.</li>
+        <li>Access also requires both the administrator and Supreme Administrator custom claims.</li>
+        <li>Ordinary administrators cannot use this page.</li>
+        <li>Role changes must use a trusted administrative process, never client-side self-promotion.</li>
+      </ul>
+      <div class="status">Your Supreme Administrator status is checked again whenever this page loads. If access cannot be verified, the control center remains hidden.</div>
+    </section>
+
+    <section class="panel">
+      <h2>Account Session</h2>
+      <p class="muted">When finished, sign out to close this administrator session.</p>
+      <button id="logout-button" type="button">Sign Out</button>
+      <p id="session-status" class="muted" aria-live="polite"></p>
+    </section>
+  </div>
+</main>
+<footer>Royal Crimson SMP · Supreme Administration</footer>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="firebase-auth.js"></script>
+<script>
+(function(){
+  const loading=document.getElementById("loading");
+  const content=document.getElementById("dashboard-content");
+  const denied=document.getElementById("access-denied");
+  const deniedMessage=document.getElementById("denied-message");
+  const emailLabel=document.getElementById("signed-in-email");
+  function deny(message){
+    loading.hidden=true;
+    content.hidden=true;
+    denied.hidden=false;
+    deniedMessage.textContent=message;
+  }
+  auth.onAuthStateChanged(async function(user){
+    if(!user){
+      deny("Please sign in with the Supreme Administrator account to continue.");
+      return;
+    }
+    try{
+      await user.reload();
+      const current=auth.currentUser;
+      if(!current || !current.emailVerified){
+        deny("Access denied. A verified email address is required.");
+        return;
+      }
+      const token=await current.getIdTokenResult(true);
+      if(token.claims.admin!==true || token.claims.supremeAdmin!==true){
+        deny("Access denied. This page is restricted to the designated Supreme Administrator.");
+        return;
+      }
+      emailLabel.textContent="Signed in as: "+(current.email||"Verified account");
+      loading.hidden=true;
+      denied.hidden=true;
+      content.hidden=false;
+    }catch(error){
+      console.error("Supreme Administrator access check failed:",error);
+      deny("We could not verify your permissions. Please sign in again and retry.");
+    }
+  });
+  document.getElementById("logout-button").addEventListener("click",async function(){
+    const button=this;
+    button.disabled=true;
+    try{
+      await auth.signOut();
+      window.location.href="admin-login.html";
+    }catch(error){
+      console.error("Sign-out error:",error);
+      document.getElementById("session-status").textContent="Unable to sign out. Please try again.";
+      button.disabled=false;
+    }
+  });
+})();
+</script>
+</body>
+</html>
