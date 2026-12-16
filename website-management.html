@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Royal Crimson SMP Website Management Dashboard.">
+<title>Website Management | Royal Crimson SMP</title>
+<style>
+*{box-sizing:border-box}
+:root{--crimson:#a51c3d;--deep:#650c25;--gold:#d6ad57;--light:#ffe2a0;--panel:rgba(29,15,23,.95);--panel2:rgba(65,24,40,.95);--border:#81502e}
+body{margin:0;min-height:100vh;font-family:Georgia,serif;color:#f8edf0;background:linear-gradient(rgba(12,7,12,.78),rgba(12,7,12,.9)),url("images/royal-login-background.png") center/cover fixed,#12090e}
+header{text-align:center;padding:34px 16px 26px;background:linear-gradient(135deg,rgba(65,7,25,.97),rgba(145,20,52,.94));border-bottom:3px solid var(--gold)}
+header h1{margin:0;color:var(--light);font-size:clamp(25px,5vw,38px);text-shadow:0 3px 10px #000}
+header p{margin:9px 0 0;color:#f4d8a0}
+nav{display:flex;justify-content:center;flex-wrap:wrap;gap:9px;padding:13px;background:rgba(24,10,17,.97);border-bottom:1px solid var(--gold)}
+nav a{color:var(--light);text-decoration:none;padding:9px 13px;border-radius:7px;font-weight:bold;font-size:14px}
+nav a:hover{background:var(--crimson);color:#fff}
+main{max-width:1100px;margin:28px auto;padding:14px}
+.welcome,.panel{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:24px;margin:20px 0;box-shadow:0 7px 22px #0005}
+.welcome{text-align:center;border-color:var(--gold);background:linear-gradient(135deg,rgba(53,19,33,.97),rgba(100,21,44,.97))}
+h2{color:var(--gold);margin-top:0}
+.welcome h2{color:var(--light)}
+p{line-height:1.65}
+.admin-email{color:var(--light);font-weight:bold;overflow-wrap:anywhere}
+.editor-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px;margin-top:20px}
+.editor-card{display:flex;flex-direction:column;gap:9px;min-height:145px;padding:20px;color:#f8edf0;text-decoration:none;background:var(--panel2);border:1px solid var(--border);border-radius:11px;transition:transform .2s,border-color .2s}
+.editor-card:hover{transform:translateY(-3px);border-color:var(--gold);background:rgba(90,28,48,.98)}
+.editor-card .symbol{font-size:28px}
+.editor-card strong{color:var(--light);font-size:17px}
+.editor-card small{color:#e5cfd6;line-height:1.5}
+.notice{padding:14px;border-left:3px solid var(--gold);background:rgba(214,173,87,.09);border-radius:7px}
+button{display:block;margin:25px auto 5px;padding:13px 26px;background:var(--crimson);color:white;border:1px solid var(--gold);border-radius:8px;font-weight:bold;cursor:pointer}
+button:hover{background:#c02b4e}
+#access-message{text-align:center;padding:35px 15px;color:var(--light);line-height:1.6}
+footer{text-align:center;padding:24px 15px;margin-top:40px;background:rgba(24,10,17,.97);border-top:2px solid var(--gold);color:#d8bdc6}
+footer strong{color:var(--gold)}
+[hidden]{display:none!important}
+@media(max-width:600px){body{background-attachment:scroll}main{padding:10px;margin:16px auto}.panel,.welcome{padding:18px}nav a{font-size:13px;padding:8px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>👑 The Royal Crimson SMP</h1>
+  <p>Website Management Dashboard</p>
+</header>
+<nav>
+  <a href="admin-dashboard.html">Administrator Dashboard</a>
+  <a href="index.html">Public Website</a>
+  <a href="member-dashboard.html">Member Dashboard</a>
+</nav>
+<main id="management-content" hidden>
+  <section class="welcome">
+    <h2>🏰 Royal Website Management</h2>
+    <p>Manage the public information displayed across the Royal Crimson SMP website. Changes are saved to Firebase and published immediately.</p>
+    <p class="admin-email" id="admin-email">Checking administrator account...</p>
+  </section>
+  <section class="panel">
+    <h2>Choose What to Manage</h2>
+    <p>Select a section below. Each editor loads the currently saved information before you make changes.</p>
+    <div class="editor-grid">
+      <a class="editor-card" href="website-editor.html?editor=homepage"><span class="symbol">🏠</span><strong>Homepage</strong><small>Welcome message, About section, and joining information.</small></a>
+      <a class="editor-card" href="website-editor.html?editor=reigm"><span class="symbol">👑</span><strong>Reigm Empire</strong><small>Kingdom profile, history, leadership, and information sections.</small></a>
+      <a class="editor-card" href="website-editor.html?editor=zephyrial"><span class="symbol">☀️</span><strong>Zephyrial Empire</strong><small>Empire profile, history, Great War, and future information.</small></a>
+      <a class="editor-card" href="website-editor.html?editor=endoria"><span class="symbol">🟣</span><strong>Endoria</strong><small>Kingdom profile, identity, leadership, army, and history.</small></a>
+      <a class="editor-card" href="website-editor.html?editor=security"><span class="symbol">🛡️</span><strong>Security Team</strong><small>Team purpose, leadership, official information, and commitment.</small></a>
+      <a class="editor-card" href="website-editor.html?editor=social"><span class="symbol">🔗</span><strong>Social & Support Links</strong><small>Manage the public TikTok, Instagram, Discord, YouTube, and support links.</small></a>
+      <a class="editor-card" href="website-editor.html?editor=news"><span class="symbol">📰</span><strong>Website News</strong><small>Publish and manage public website news and updates.</small></a>
+    </div>
+  </section>
+  <section class="panel">
+    <h2>Publishing Information</h2>
+    <p class="notice">Changes made by verified administrators are published immediately. Please check spelling and details before saving. Picture and flag management is not included in this dashboard.</p>
+  </section>
+  <button id="logout-button" type="button">Sign Out</button>
+</main>
+<p id="access-message" role="status" aria-live="polite">Checking administrator access...</p>
+<footer>
+  <p><strong>The Royal Crimson SMP</strong></p>
+  <p>A Community of Kingdoms. A Legacy of Leadership.</p>
+  <small>By LegoMan1927</small>
+</footer>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase-auth.js"></script>
+<script>
+(function(){
+  const content=document.getElementById("management-content");
+  const status=document.getElementById("access-message");
+  auth.onAuthStateChanged(async function(user){
+    if(!user){window.location.replace("admin-login.html");return;}
+    try{
+      await user.reload();
+      const freshUser=auth.currentUser;
+      if(!freshUser||!freshUser.emailVerified){
+        await auth.signOut();
+        window.location.replace("admin-login.html");
+        return;
+      }
+      const token=await freshUser.getIdTokenResult(true);
+      if(token.claims.admin!==true||token.claims.email_verified!==true){
+        status.textContent="Access denied. A verified administrator account is required.";
+        return;
+      }
+      if(typeof window.getAccountRestrictionStatus==="function"){
+        const restriction=await window.getAccountRestrictionStatus(freshUser);
+        if(restriction.restricted){
+          await auth.signOut();
+          status.textContent=restriction.reason||"This account cannot access the dashboard.";
+          return;
+        }
+      }
+      document.getElementById("admin-email").textContent=freshUser.email;
+      content.hidden=false;
+      status.hidden=true;
+    }catch(error){
+      console.error("Website Management access check failed:",error);
+      status.textContent="Unable to verify administrator access. Please sign in again.";
+    }
+  });
+  document.getElementById("logout-button").addEventListener("click",async function(){
+    try{await auth.signOut();window.location.replace("admin-login.html");}
+    catch(error){console.error(error);alert("Unable to sign out. Please try again.");}
+  });
+})();
+</script>
+</body>
+</html>
