@@ -2544,13 +2544,12 @@ document.getElementById("logout-button")
     zephyrial: { id: "zephyrial-management", title: "Zephyrial Editor" },
     endoria: { id: "endoria-management", title: "Endoria Editor" },
     security: { id: "security-team-management", title: "Security Team Editor" },
-    pictures: { id: "picture-management", title: "Picture Manager" },
     social: { id: "social-links-management", title: "Social Links Editor" },
     news: { id: "news-management", title: "News & Updates Editor" }
   };
   const selected = editors[new URLSearchParams(window.location.search).get("editor")];
   if (!selected) {
-    window.location.replace("admin-dashboard.html#website-management");
+    window.location.replace("website-management.html");
     return;
   }
   document.body.classList.add("editor-mode");
@@ -2574,7 +2573,7 @@ document.getElementById("logout-button")
   if (editor) {
     const back = document.createElement("a");
     back.className = "editor-back-link";
-    back.href = "admin-dashboard.html#website-management";
+    back.href = "website-management.html";
     back.textContent = "← Back to Admin Dashboard";
     editor.parentNode.insertBefore(back, editor);
   }
