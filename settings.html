@@ -20,7 +20,7 @@ footer{text-align:center;padding:24px;color:#d8bdc6;border-top:2px solid var(--g
 @media(max-width:600px){.panel{padding:18px}header{padding:25px 12px}}
 </style></head>
 <body><header><h1>👑 Royal Crimson SMP</h1><p>Account Settings & Notifications</p></header>
-<nav><a id="dashboard-link" href="member-dashboard.html">Dashboard</a><a href="profile.html">My Profile</a></nav>
+<nav><a id="dashboard-link" href="member-dashboard.html">Dashboard</a><a href="profile.html">My Profile</a><a href="community-hub.html">Community Hub</a></nav>
 <main><section class="panel"><h2>⚙️ Account Settings</h2><p>Signed-in email: <strong id="email" class="status">Checking...</strong></p><p class="muted">To change your password, request a secure password-reset email from Firebase.</p><button id="password">Send Password Reset Email</button><p id="account-status" class="status" role="status"></p></section>
 <section class="panel" id="notifications"><h2>🔔 Announcement Notifications</h2><p>Choose whether to enable in-site announcement alerts for this browser.</p><label><input id="enabled" type="checkbox" style="width:auto"> Enable in-site announcement alerts</label><p class="muted">This preference and read/unread markers are saved in this browser only. No extra emails are sent. This setting does not create browser push alerts yet; announcements remain available in the inbox. Cross-device read status would require a secure Firestore-rules update.</p><p id="notification-status" class="status" role="status"></p></section>
 <section class="panel"><h2>📢 Announcement Inbox</h2><p class="muted">Official announcements posted by the administration appear here automatically.</p><div id="inbox">Loading announcements...</div></section></main>
