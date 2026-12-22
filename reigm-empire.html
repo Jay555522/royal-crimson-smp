@@ -45,15 +45,12 @@
 <script src="firebase-auth.js"></script>
 <script>
 (function () {
-  const defaultRanks = [
-    {heading:"Diamond Rank",description:"Royal Army armor: Diamond."},
-    {heading:"Crimson Diamond Rank",description:"Royal Army armor: Diamond with red trim."},
-    {heading:"Netherite Rank",description:"Royal Army armor: Netherite."},
-    {heading:"Crimson Netherite Rank",description:"Royal Army armor: Netherite with red trim."},
-    {heading:"Emerald Netherite Rank",description:"Royal Army armor: Netherite with green trim."},
-    {heading:"Golden Netherite Rank",description:"Royal Army armor: Netherite with gold trim."}
-  ];
-  function renderRanks(ranks) {
+  const defaultRanks = [{"heading":"Recruits","description":"Regular Diamond Armor. New soldiers beginning their military service."},{"heading":"Low Rank Soldiers","description":"Red-Trimmed Diamond Armor. Trained soldiers who have advanced beyond recruits."},{"heading":"Middle Rank Soldiers","description":"Netherite Armor. Experienced soldiers with greater responsibility."},{"heading":"King's Men","description":"Red-Trimmed Netherite Armor. Elite soldiers serving the King directly."},{"heading":"Generals","description":"Green-Trimmed Netherite Armor. Senior military leaders overseeing the army."},{"heading":"Commanders","description":"Gold-Trimmed Netherite Armor. High-ranking officers with authority over military operations."}];
+  const defaultRoyalArmor = {
+    heading:"The King's Royal Armor",
+    description:"The King’s personal armor: Netherite armor with red trim on the lower armor pieces and a gold helmet. This royal design is reserved exclusively for King Legoman1927."
+  };
+  function renderRanks(ranks, royalArmor) {
     const container = document.getElementById("royal-army-ranks");
     if (!container) return;
     container.textContent = "";
@@ -72,8 +69,23 @@
       article.append(number, content);
       container.appendChild(article);
     });
+    const royal = royalArmor || defaultRoyalArmor;
+    if (royal && typeof royal.heading === "string" && typeof royal.description === "string") {
+      const article = document.createElement("article");
+      article.className = "rule";
+      const number = document.createElement("span");
+      number.textContent = "♛";
+      const content = document.createElement("div");
+      const heading = document.createElement("h3");
+      heading.textContent = royal.heading;
+      const description = document.createElement("p");
+      description.textContent = royal.description;
+      content.append(heading, description);
+      article.append(number, content);
+      container.appendChild(article);
+    }
   }
-  renderRanks(defaultRanks);
+  renderRanks(defaultRanks, defaultRoyalArmor);
   window.renderReigmArmyRanks = renderRanks;
 })();
 
@@ -100,7 +112,7 @@
       });
     }
     if (Array.isArray(data.ranks) && window.renderReigmArmyRanks) {
-      window.renderReigmArmyRanks(data.ranks);
+      window.renderReigmArmyRanks(data.ranks, data.royalArmor);
     }
   } catch (error) {
     console.error("Public Reigm content load error:", error);
