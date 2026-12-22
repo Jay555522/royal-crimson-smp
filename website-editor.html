@@ -633,6 +633,11 @@ footer strong {
     <h3>⚔️ Royal Army Rank Structure</h3>
     <p>Edit the rank names and armor descriptions shown in the Royal Army Rank Structure on the public Reigm page. The King’s personal royal armor is separate from the army ranks.</p>
     <div id="reigm-rank-fields"></div>
+    <h3>👑 King's Personal Royal Armor (not an Army rank)</h3>
+    <label for="reigm-royal-armor-heading">Royal armor title</label>
+    <input id="reigm-royal-armor-heading" type="text" maxlength="120">
+    <label for="reigm-royal-armor-description">Royal armor description</label>
+    <textarea id="reigm-royal-armor-description" maxlength="1200"></textarea>
     <button id="load-reigm-content" type="button">Reload Saved Reigm Content</button>
     <button id="save-reigm-content" type="button">Save Reigm Empire Changes</button>
     <p id="reigm-editor-status" role="status" aria-live="polite">Loading Reigm Empire content...</p>
@@ -1828,14 +1833,11 @@ const reigmDefaults = {
     {heading:"Royal Territory command procedure",description:"When Sir Alex attends Royal Council, he chooses the strongest available Royal Army soldier to serve as Acting Commander of the Royal Territory. The King must be informed and may reject the choice. If the King rejects the selected soldier, Sir Alex must remain in the Royal Territory. Sir Alex may choose the same soldier again in the future, but makes a fresh selection based on who is strongest each time rather than relying on a permanent substitute. The Acting Commander controls the territory while Sir Alex is away."},
     {heading:"Royal family and Great War history",description:"James’s father served as Commander under King Eric and died during the Great War. James did not personally know King Eric. James’s sister Lizzie survived the war and encouraged James to follow their father’s footsteps into command. Queen Lizabeth, King Eric’s wife and the mother of King Legoman1927, passed away after Eric."}
   ],
-  ranks: [
-    {heading:"Diamond Rank",description:"Royal Army armor: Diamond."},
-    {heading:"Crimson Diamond Rank",description:"Royal Army armor: Diamond with red trim."},
-    {heading:"Netherite Rank",description:"Royal Army armor: Netherite."},
-    {heading:"Crimson Netherite Rank",description:"Royal Army armor: Netherite with red trim."},
-    {heading:"Emerald Netherite Rank",description:"Royal Army armor: Netherite with green trim."},
-    {heading:"Golden Netherite Rank",description:"Royal Army armor: Netherite with gold trim."}
-  ]
+  ranks: [{"heading":"Recruits","description":"Regular Diamond Armor. New soldiers beginning their military service."},{"heading":"Low Rank Soldiers","description":"Red-Trimmed Diamond Armor. Trained soldiers who have advanced beyond recruits."},{"heading":"Middle Rank Soldiers","description":"Netherite Armor. Experienced soldiers with greater responsibility."},{"heading":"King's Men","description":"Red-Trimmed Netherite Armor. Elite soldiers serving the King directly."},{"heading":"Generals","description":"Green-Trimmed Netherite Armor. Senior military leaders overseeing the army."},{"heading":"Commanders","description":"Gold-Trimmed Netherite Armor. High-ranking officers with authority over military operations."}],
+  royalArmor: {
+    heading:"The King's Royal Armor",
+    description:"The King’s personal armor: Netherite armor with red trim on the lower armor pieces and a gold helmet. This royal design is reserved exclusively for King Legoman1927."
+  }
 };
 
 function buildReigmSectionFields() {
@@ -2136,6 +2138,9 @@ async function loadReigmEditor() {
       document.getElementById("reigm-rank-heading-" + index).value = current.heading || "";
       document.getElementById("reigm-rank-description-" + index).value = current.description || "";
     });
+    const royalArmor = data.royalArmor || reigmDefaults.royalArmor;
+    document.getElementById("reigm-royal-armor-heading").value = royalArmor.heading || "";
+    document.getElementById("reigm-royal-armor-description").value = royalArmor.description || "";
     status.textContent = snapshot.exists
       ? "Saved Reigm Empire content loaded."
       : "Current Reigm Empire wording loaded. You can edit any field and save when ready.";
@@ -2188,6 +2193,14 @@ document.getElementById("save-reigm-content").addEventListener("click", async fu
       status.textContent = "Please complete every Royal Army rank name and description before saving.";
       return;
     }
+    const royalArmor = {
+      heading: document.getElementById("reigm-royal-armor-heading").value.trim(),
+      description: document.getElementById("reigm-royal-armor-description").value.trim()
+    };
+    if (!royalArmor.heading || !royalArmor.description) {
+      status.textContent = "Please complete the King's personal royal armor title and description.";
+      return;
+    }
     const content = {
       title: document.getElementById("reigm-title").value.trim(),
       motto: document.getElementById("reigm-motto").value.trim(),
@@ -2195,6 +2208,7 @@ document.getElementById("save-reigm-content").addEventListener("click", async fu
       flagUrl: flagUrl,
       sections: sections,
       ranks: ranks,
+      royalArmor: royalArmor,
       updatedAt: firebase.firestore.FieldValue.serverTimestamp()
     };
     if (!content.title || !content.motto || !content.heroCopy) {
