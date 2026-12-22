@@ -1833,10 +1833,10 @@ const reigmDefaults = {
     {heading:"Royal Territory command procedure",description:"When Sir Alex attends Royal Council, he chooses the strongest available Royal Army soldier to serve as Acting Commander of the Royal Territory. The King must be informed and may reject the choice. If the King rejects the selected soldier, Sir Alex must remain in the Royal Territory. Sir Alex may choose the same soldier again in the future, but makes a fresh selection based on who is strongest each time rather than relying on a permanent substitute. The Acting Commander controls the territory while Sir Alex is away."},
     {heading:"Royal family and Great War history",description:"James’s father served as Commander under King Eric and died during the Great War. James did not personally know King Eric. James’s sister Lizzie survived the war and encouraged James to follow their father’s footsteps into command. Queen Lizabeth, King Eric’s wife and the mother of King Legoman1927, passed away after Eric."}
   ],
-  ranks: [{"heading":"Recruits","description":"Regular Diamond Armor. New soldiers beginning their military service."},{"heading":"Low Rank Soldiers","description":"Red-Trimmed Diamond Armor. Trained soldiers who have advanced beyond recruits."},{"heading":"Middle Rank Soldiers","description":"Netherite Armor. Experienced soldiers with greater responsibility."},{"heading":"King's Men","description":"Red-Trimmed Netherite Armor. Elite soldiers serving the King directly."},{"heading":"Generals","description":"Green-Trimmed Netherite Armor. Senior military leaders overseeing the army."},{"heading":"Commanders","description":"Gold-Trimmed Netherite Armor. High-ranking officers with authority over military operations."}],
+  ranks: [{"heading":"Recruits","description":"Regular Diamond Armor. Weapon: Diamond Sword. New soldiers beginning their military service."},{"heading":"Low Rank Soldiers","description":"Red-Trimmed Diamond Armor. Weapon: Diamond Sword. Trained soldiers who have advanced beyond recruits."},{"heading":"Middle Rank Soldiers","description":"Netherite Armor. Weapon: Netherite Sword. Experienced soldiers with greater responsibility."},{"heading":"King's Men","description":"Red-Trimmed Netherite Armor. Weapon: Netherite Sword. Elite soldiers serving the King directly."},{"heading":"Generals","description":"Green-Trimmed Netherite Armor. Weapon: Mace. Senior military leaders overseeing the army."},{"heading":"Commanders","description":"Gold-Trimmed Netherite Armor. Weapon: Mace. High-ranking officers with authority over military operations."}],
   royalArmor: {
     heading:"The King's Royal Armor",
-    description:"The King’s personal armor: Netherite armor with red trim on the lower armor pieces and a gold helmet. This royal design is reserved exclusively for King Legoman1927."
+    description:"The King’s personal armor: Netherite armor with red trim on the lower armor pieces and a gold helmet. Weapon: Mace. This royal design is reserved exclusively for King Legoman1927."
   }
 };
 
@@ -2135,8 +2135,13 @@ async function loadReigmEditor() {
     const ranks = Array.isArray(data.ranks) ? data.ranks : reigmDefaults.ranks;
     reigmDefaults.ranks.forEach(function(fallback, index) {
       const current = ranks[index] || fallback;
-      document.getElementById("reigm-rank-heading-" + index).value = current.heading || "";
-      document.getElementById("reigm-rank-description-" + index).value = current.description || "";
+      const weaponByRank = ["Diamond Sword","Diamond Sword","Netherite Sword","Netherite Sword","Mace","Mace"];
+      const savedDescription = current.description || fallback.description || "";
+      const description = /Weapon:/i.test(savedDescription)
+        ? savedDescription
+        : savedDescription.replace(/\s*$/, "") + " Weapon: " + weaponByRank[index] + ".";
+      document.getElementById("reigm-rank-heading-" + index).value = current.heading || fallback.heading || "";
+      document.getElementById("reigm-rank-description-" + index).value = description;
     });
     const royalArmor = data.royalArmor || reigmDefaults.royalArmor;
     document.getElementById("reigm-royal-armor-heading").value = royalArmor.heading || "";
