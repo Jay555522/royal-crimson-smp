@@ -630,6 +630,9 @@ footer strong {
     <label for="reigm-flag-url">Official flag image URL</label>
     <input id="reigm-flag-url" type="text" maxlength="1000" placeholder="https://... or reigm-empire-official-flag 2.jpeg">
     <div id="reigm-section-fields"></div>
+    <h3>⚔️ Royal Army Rank Structure</h3>
+    <p>Edit the rank names and armor descriptions shown in the Royal Army Rank Structure on the public Reigm page. The King’s personal royal armor is separate from the army ranks.</p>
+    <div id="reigm-rank-fields"></div>
     <button id="load-reigm-content" type="button">Reload Saved Reigm Content</button>
     <button id="save-reigm-content" type="button">Save Reigm Empire Changes</button>
     <p id="reigm-editor-status" role="status" aria-live="polite">Loading Reigm Empire content...</p>
@@ -1824,6 +1827,14 @@ const reigmDefaults = {
     {heading:"Royal Army facilities",description:"The Army has a training arena reserved for its members. It is used for training, knight practice, private competitions, and events. The Royal Army Headquarters and James’s command office are separate locations."},
     {heading:"Royal Territory command procedure",description:"When Sir Alex attends Royal Council, he chooses the strongest available Royal Army soldier to serve as Acting Commander of the Royal Territory. The King must be informed and may reject the choice. If the King rejects the selected soldier, Sir Alex must remain in the Royal Territory. Sir Alex may choose the same soldier again in the future, but makes a fresh selection based on who is strongest each time rather than relying on a permanent substitute. The Acting Commander controls the territory while Sir Alex is away."},
     {heading:"Royal family and Great War history",description:"James’s father served as Commander under King Eric and died during the Great War. James did not personally know King Eric. James’s sister Lizzie survived the war and encouraged James to follow their father’s footsteps into command. Queen Lizabeth, King Eric’s wife and the mother of King Legoman1927, passed away after Eric."}
+  ],
+  ranks: [
+    {heading:"Diamond Rank",description:"Royal Army armor: Diamond."},
+    {heading:"Crimson Diamond Rank",description:"Royal Army armor: Diamond with red trim."},
+    {heading:"Netherite Rank",description:"Royal Army armor: Netherite."},
+    {heading:"Crimson Netherite Rank",description:"Royal Army armor: Netherite with red trim."},
+    {heading:"Emerald Netherite Rank",description:"Royal Army armor: Netherite with green trim."},
+    {heading:"Golden Netherite Rank",description:"Royal Army armor: Netherite with gold trim."}
   ]
 };
 
@@ -1847,6 +1858,31 @@ function buildReigmSectionFields() {
     description.id = descriptionLabel.htmlFor;
     description.maxLength = 3000;
     description.style.minHeight = "110px";
+    wrapper.append(headingLabel, heading, descriptionLabel, description);
+    container.appendChild(wrapper);
+  });
+}
+
+function buildReigmRankFields() {
+  const container = document.getElementById("reigm-rank-fields");
+  container.innerHTML = "";
+  reigmDefaults.ranks.forEach(function(rank, index) {
+    const wrapper = document.createElement("div");
+    wrapper.className = "announcement-item";
+    const headingLabel = document.createElement("label");
+    headingLabel.textContent = "Rank " + (index + 1) + " name";
+    headingLabel.htmlFor = "reigm-rank-heading-" + index;
+    const heading = document.createElement("input");
+    heading.id = headingLabel.htmlFor;
+    heading.type = "text";
+    heading.maxLength = 120;
+    const descriptionLabel = document.createElement("label");
+    descriptionLabel.textContent = "Rank " + (index + 1) + " armor / description";
+    descriptionLabel.htmlFor = "reigm-rank-description-" + index;
+    const description = document.createElement("textarea");
+    description.id = descriptionLabel.htmlFor;
+    description.maxLength = 1200;
+    description.style.minHeight = "85px";
     wrapper.append(headingLabel, heading, descriptionLabel, description);
     container.appendChild(wrapper);
   });
@@ -2094,6 +2130,12 @@ async function loadReigmEditor() {
       document.getElementById("reigm-section-heading-" + index).value = current.heading || "";
       document.getElementById("reigm-section-description-" + index).value = current.description || "";
     });
+    const ranks = Array.isArray(data.ranks) ? data.ranks : reigmDefaults.ranks;
+    reigmDefaults.ranks.forEach(function(fallback, index) {
+      const current = ranks[index] || fallback;
+      document.getElementById("reigm-rank-heading-" + index).value = current.heading || "";
+      document.getElementById("reigm-rank-description-" + index).value = current.description || "";
+    });
     status.textContent = snapshot.exists
       ? "Saved Reigm Empire content loaded."
       : "Current Reigm Empire wording loaded. You can edit any field and save when ready.";
@@ -2136,12 +2178,23 @@ document.getElementById("save-reigm-content").addEventListener("click", async fu
       status.textContent = "Please complete every section heading and description before saving.";
       return;
     }
+    const ranks = reigmDefaults.ranks.map(function(rank, index) {
+      return {
+        heading: document.getElementById("reigm-rank-heading-" + index).value.trim(),
+        description: document.getElementById("reigm-rank-description-" + index).value.trim()
+      };
+    });
+    if (ranks.some(rank => !rank.heading || !rank.description)) {
+      status.textContent = "Please complete every Royal Army rank name and description before saving.";
+      return;
+    }
     const content = {
       title: document.getElementById("reigm-title").value.trim(),
       motto: document.getElementById("reigm-motto").value.trim(),
       heroCopy: document.getElementById("reigm-hero-copy").value.trim(),
       flagUrl: flagUrl,
       sections: sections,
+      ranks: ranks,
       updatedAt: firebase.firestore.FieldValue.serverTimestamp()
     };
     if (!content.title || !content.motto || !content.heroCopy) {
@@ -2160,6 +2213,7 @@ document.getElementById("save-reigm-content").addEventListener("click", async fu
 });
 
 buildReigmSectionFields();
+buildReigmRankFields();
 
 
 // WEBSITE PICTURE MANAGER
