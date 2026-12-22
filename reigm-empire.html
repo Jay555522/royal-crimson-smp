@@ -83,7 +83,7 @@
     const armorCell=document.createElement("td");
     const weaponCell=document.createElement("td");
     rankCell.textContent="King Legoman1927";
-    armorCell.textContent="Your royal armor";
+    armorCell.textContent="Netherite (red trim on lower armor pieces, gold helmet)";
     const royalWeapon=typeof royal.description==="string" ? royal.description.match(/Weapon:\\s*([^.]+)/i) : null;
     weaponCell.textContent=royalWeapon ? royalWeapon[1].trim() : "Mace";
     row.append(rankCell,armorCell,weaponCell);
