@@ -6,6 +6,13 @@
   <meta name="description" content="Reigm Empire — official Royal Crimson SMP group profile.">
   <title>Reigm Empire | Royal Crimson SMP</title>
   <link rel="stylesheet" href="style.css">
+  <style>
+.rank-structure{margin-top:3rem}.rank-table-wrap{width:100%;overflow-x:auto;background:#fff;color:#171717;border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.10)}
+.rank-table{width:100%;min-width:620px;border-collapse:collapse;text-align:left;font-size:clamp(1rem,2.2vw,1.2rem)}
+.rank-table th,.rank-table td{padding:1.1rem 1.25rem;border-bottom:1px solid #dedede;vertical-align:top;line-height:1.45}
+.rank-table th{font-weight:700;font-size:1.05em}.rank-table tbody tr:last-child td{border-bottom:0}.rank-table .royal-rank-row td{font-weight:700}
+@media(max-width:640px){.rank-table th,.rank-table td{padding:.9rem .8rem}.rank-table{min-width:540px}}
+</style>
 </head>
 <body>
 <header class="site-header">
@@ -33,7 +40,7 @@
 <div class="rank-structure">
   <h2>Royal Army Rank Structure</h2>
   <p>The Royal Army’s rank progression and corresponding armor designs.</p>
-  <div class="rules-grid" id="royal-army-ranks" aria-live="polite"></div>
+  <div class="rank-table-wrap"><table class="rank-table" aria-label="Royal Army ranks, armor, and weapons"><thead><tr><th scope="col">Rank</th><th scope="col">Armor</th><th scope="col">Weapon</th></tr></thead><tbody id="royal-army-ranks" aria-live="polite"></tbody></table></div>
 </div>
 </section>
 </main>
@@ -54,43 +61,33 @@
     const container = document.getElementById("royal-army-ranks");
     if (!container) return;
     container.textContent = "";
-    ranks.forEach(function(rank, index) {
-      if (!rank || typeof rank.heading !== "string" || typeof rank.description !== "string") return;
-      const article = document.createElement("article");
-      article.className = "rule";
-      const number = document.createElement("span");
-      number.textContent = String(index + 1).padStart(2, "0");
-      const content = document.createElement("div");
-      const heading = document.createElement("h3");
-      heading.textContent = rank.heading;
-      const description = document.createElement("p");
-      const weaponByRank = ["Diamond Sword","Diamond Sword","Netherite Sword","Netherite Sword","Mace","Mace"];
-      const rankDescription = typeof rank.description === "string" ? rank.description : "";
-      description.textContent = /Weapon:/i.test(rankDescription)
-        ? rankDescription
-        : rankDescription.replace(/\s*$/, "") + " Weapon: " + weaponByRank[index] + ".";
-      content.append(heading, description);
-      article.append(number, content);
-      container.appendChild(article);
+    const armorByRank = ["Diamond","Red-Trimmed Diamond","Netherite","Red-Trimmed Netherite","Green-Trimmed Netherite","Gold-Trimmed Netherite"];
+    const weaponByRank = ["Diamond Sword","Diamond Sword","Netherite Sword","Netherite Sword","Mace","Mace"];
+    ranks.forEach(function(rank,index) {
+      if (!rank || typeof rank.heading !== "string") return;
+      const row=document.createElement("tr");
+      const rankCell=document.createElement("td");
+      const armorCell=document.createElement("td");
+      const weaponCell=document.createElement("td");
+      rankCell.textContent=rank.heading;
+      armorCell.textContent=armorByRank[index] || "—";
+      const savedWeapon=typeof rank.description==="string" ? rank.description.match(/Weapon:\\s*([^.]+)/i) : null;
+      weaponCell.textContent=savedWeapon ? savedWeapon[1].trim() : (weaponByRank[index] || "—");
+      row.append(rankCell,armorCell,weaponCell);
+      container.appendChild(row);
     });
-    const royal = royalArmor || defaultRoyalArmor;
-    if (royal && typeof royal.heading === "string" && typeof royal.description === "string") {
-      const article = document.createElement("article");
-      article.className = "rule";
-      const number = document.createElement("span");
-      number.textContent = "♛";
-      const content = document.createElement("div");
-      const heading = document.createElement("h3");
-      heading.textContent = royal.heading;
-      const description = document.createElement("p");
-      const royalDescription = typeof royal.description === "string" ? royal.description : "";
-      description.textContent = /Weapon:/i.test(royalDescription)
-        ? royalDescription
-        : royalDescription.replace(/\s*$/, "") + " Weapon: Mace.";
-      content.append(heading, description);
-      article.append(number, content);
-      container.appendChild(article);
-    }
+    const royal=royalArmor || defaultRoyalArmor;
+    const row=document.createElement("tr");
+    row.className="royal-rank-row";
+    const rankCell=document.createElement("td");
+    const armorCell=document.createElement("td");
+    const weaponCell=document.createElement("td");
+    rankCell.textContent="King Legoman1927";
+    armorCell.textContent="Your royal armor";
+    const royalWeapon=typeof royal.description==="string" ? royal.description.match(/Weapon:\\s*([^.]+)/i) : null;
+    weaponCell.textContent=royalWeapon ? royalWeapon[1].trim() : "Mace";
+    row.append(rankCell,armorCell,weaponCell);
+    container.appendChild(row);
   }
   renderRanks(defaultRanks, defaultRoyalArmor);
   window.renderReigmArmyRanks = renderRanks;
