@@ -45,10 +45,10 @@
 <script src="firebase-auth.js"></script>
 <script>
 (function () {
-  const defaultRanks = [{"heading":"Recruits","description":"Regular Diamond Armor. New soldiers beginning their military service."},{"heading":"Low Rank Soldiers","description":"Red-Trimmed Diamond Armor. Trained soldiers who have advanced beyond recruits."},{"heading":"Middle Rank Soldiers","description":"Netherite Armor. Experienced soldiers with greater responsibility."},{"heading":"King's Men","description":"Red-Trimmed Netherite Armor. Elite soldiers serving the King directly."},{"heading":"Generals","description":"Green-Trimmed Netherite Armor. Senior military leaders overseeing the army."},{"heading":"Commanders","description":"Gold-Trimmed Netherite Armor. High-ranking officers with authority over military operations."}];
+  const defaultRanks = [{"heading":"Recruits","description":"Regular Diamond Armor. Weapon: Diamond Sword. New soldiers beginning their military service."},{"heading":"Low Rank Soldiers","description":"Red-Trimmed Diamond Armor. Weapon: Diamond Sword. Trained soldiers who have advanced beyond recruits."},{"heading":"Middle Rank Soldiers","description":"Netherite Armor. Weapon: Netherite Sword. Experienced soldiers with greater responsibility."},{"heading":"King's Men","description":"Red-Trimmed Netherite Armor. Weapon: Netherite Sword. Elite soldiers serving the King directly."},{"heading":"Generals","description":"Green-Trimmed Netherite Armor. Weapon: Mace. Senior military leaders overseeing the army."},{"heading":"Commanders","description":"Gold-Trimmed Netherite Armor. Weapon: Mace. High-ranking officers with authority over military operations."}];
   const defaultRoyalArmor = {
     heading:"The King's Royal Armor",
-    description:"The King’s personal armor: Netherite armor with red trim on the lower armor pieces and a gold helmet. This royal design is reserved exclusively for King Legoman1927."
+    description:"The King’s personal armor: Netherite armor with red trim on the lower armor pieces and a gold helmet. Weapon: Mace. This royal design is reserved exclusively for King Legoman1927."
   };
   function renderRanks(ranks, royalArmor) {
     const container = document.getElementById("royal-army-ranks");
@@ -64,7 +64,11 @@
       const heading = document.createElement("h3");
       heading.textContent = rank.heading;
       const description = document.createElement("p");
-      description.textContent = rank.description;
+      const weaponByRank = ["Diamond Sword","Diamond Sword","Netherite Sword","Netherite Sword","Mace","Mace"];
+      const rankDescription = typeof rank.description === "string" ? rank.description : "";
+      description.textContent = /Weapon:/i.test(rankDescription)
+        ? rankDescription
+        : rankDescription.replace(/\s*$/, "") + " Weapon: " + weaponByRank[index] + ".";
       content.append(heading, description);
       article.append(number, content);
       container.appendChild(article);
@@ -79,7 +83,10 @@
       const heading = document.createElement("h3");
       heading.textContent = royal.heading;
       const description = document.createElement("p");
-      description.textContent = royal.description;
+      const royalDescription = typeof royal.description === "string" ? royal.description : "";
+      description.textContent = /Weapon:/i.test(royalDescription)
+        ? royalDescription
+        : royalDescription.replace(/\s*$/, "") + " Weapon: Mace.";
       content.append(heading, description);
       article.append(number, content);
       container.appendChild(article);
