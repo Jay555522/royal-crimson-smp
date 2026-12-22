@@ -29,7 +29,13 @@
 <article class="rule"><span>11</span><div><h3>Royal Army facilities</h3><p>The Army has a training arena reserved for its members. It is used for training, knight practice, private competitions, and events. The Royal Army Headquarters and James’s command office are separate locations.</p></div></article>
 <article class="rule"><span>12</span><div><h3>Royal Territory command procedure</h3><p>When Sir Alex attends Royal Council, he chooses the strongest available Royal Army soldier to serve as Acting Commander of the Royal Territory. The King must be informed and may reject the choice. If the King rejects the selected soldier, Sir Alex must remain in the Royal Territory. Sir Alex may choose the same soldier again in the future, but makes a fresh selection based on who is strongest each time rather than relying on a permanent substitute. The Acting Commander controls the territory while Sir Alex is away.</p></div></article>
 <article class="rule"><span>13</span><div><h3>Royal family and Great War history</h3><p>James’s father served as Commander under King Eric and died during the Great War. James did not personally know King Eric. James’s sister Lizzie survived the war and encouraged James to follow their father’s footsteps into command. Queen Lizabeth, King Eric’s wife and the mother of King Legoman1927, passed away after Eric.</p></div></article>
-</div></section>
+</div>
+<div class="rank-structure">
+  <h2>Royal Army Rank Structure</h2>
+  <p>The Royal Army’s rank progression and corresponding armor designs.</p>
+  <div class="rules-grid" id="royal-army-ranks" aria-live="polite"></div>
+</div>
+</section>
 </main>
 <footer class="footer"><a class="brand" href="index.html"><span class="brand-mark">RC</span><span>THE ROYAL CRIMSON SMP</span></a><p>A Community of Kingdoms. A Legacy of Leadership.</p><small>© <span id="year"></span> Royal Crimson SMP. Community website.</small></footer>
 <script src="script.js"></script>
@@ -38,6 +44,39 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="firebase-auth.js"></script>
 <script>
+(function () {
+  const defaultRanks = [
+    {heading:"Diamond Rank",description:"Royal Army armor: Diamond."},
+    {heading:"Crimson Diamond Rank",description:"Royal Army armor: Diamond with red trim."},
+    {heading:"Netherite Rank",description:"Royal Army armor: Netherite."},
+    {heading:"Crimson Netherite Rank",description:"Royal Army armor: Netherite with red trim."},
+    {heading:"Emerald Netherite Rank",description:"Royal Army armor: Netherite with green trim."},
+    {heading:"Golden Netherite Rank",description:"Royal Army armor: Netherite with gold trim."}
+  ];
+  function renderRanks(ranks) {
+    const container = document.getElementById("royal-army-ranks");
+    if (!container) return;
+    container.textContent = "";
+    ranks.forEach(function(rank, index) {
+      if (!rank || typeof rank.heading !== "string" || typeof rank.description !== "string") return;
+      const article = document.createElement("article");
+      article.className = "rule";
+      const number = document.createElement("span");
+      number.textContent = String(index + 1).padStart(2, "0");
+      const content = document.createElement("div");
+      const heading = document.createElement("h3");
+      heading.textContent = rank.heading;
+      const description = document.createElement("p");
+      description.textContent = rank.description;
+      content.append(heading, description);
+      article.append(number, content);
+      container.appendChild(article);
+    });
+  }
+  renderRanks(defaultRanks);
+  window.renderReigmArmyRanks = renderRanks;
+})();
+
 (async function loadPublicReigmContent() {
   try {
     await window.firebaseDbReady;
@@ -51,7 +90,7 @@
       document.querySelector(".flag-display img").src = data.flagUrl;
     }
     if (Array.isArray(data.sections)) {
-      const cards = document.querySelectorAll(".rules-grid .rule");
+      const cards = document.querySelectorAll(".section > .rules-grid .rule");
       data.sections.slice(0, cards.length).forEach(function(section, index) {
         if (!section || typeof section.heading !== "string" || typeof section.description !== "string") return;
         const heading = cards[index].querySelector("h3");
@@ -59,6 +98,9 @@
         if (heading) heading.textContent = section.heading;
         if (paragraph) paragraph.textContent = section.description;
       });
+    }
+    if (Array.isArray(data.ranks) && window.renderReigmArmyRanks) {
+      window.renderReigmArmyRanks(data.ranks);
     }
   } catch (error) {
     console.error("Public Reigm content load error:", error);
